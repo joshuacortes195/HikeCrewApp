@@ -3,12 +3,12 @@ import 'package:provider/provider.dart';
 
 import '../models/hike.dart';
 import '../providers/hikes_provider.dart';
-import '../providers/user_provider.dart';
 import '../widgets/gear_tab.dart';
 import '../widgets/hike_stats_row.dart';
 import '../widgets/join_hike_button.dart';
 import '../widgets/meeting_spot_card.dart';
 import '../widgets/pill_label.dart';
+import '../widgets/weather_card.dart';
 
 // runs when you tap a hike card, view hike or manage hike, opens the hike details screen
 void openHikeDetails(BuildContext context, Hike hike) {
@@ -50,7 +50,7 @@ class _HikeDetailsScreenState extends State<HikeDetailsScreen>
     // week 2: grabs the latest version of this hike so joins and gear changes show right away
     final hike =
         context.watch<HikesProvider>().hikeById(widget.hike.id) ?? widget.hike;
-    final hostName = context.watch<UserProvider>().nameFor(hike.hostName);
+    final hostName = hike.hostName; // week 3: comes from the users table
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -124,6 +124,7 @@ class _HikeDetailsScreenState extends State<HikeDetailsScreen>
   }
 
   // details tab, the three stats, the meeting spot card and the plan
+  // week 3: plus the weather card under the meeting spot
   Widget _detailsTab(Hike hike) {
     final text = Theme.of(context).textTheme;
 
@@ -133,6 +134,8 @@ class _HikeDetailsScreenState extends State<HikeDetailsScreen>
         HikeStatsRow(hike: hike),
         const SizedBox(height: 24),
         MeetingSpotCard(hike: hike),
+        const SizedBox(height: 16),
+        WeatherCard(hike: hike),
         const SizedBox(height: 28),
         // "The plan" heading and the plan text at the bottom of the details tab
         Text('The plan', style: text.titleLarge),

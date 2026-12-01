@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../data/current_user.dart';
+import '../data/weather_service.dart';
 import '../models/date_text.dart';
 import '../models/hike.dart';
+import '../providers/auth_provider.dart';
 import '../providers/hikes_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/cell_service_picker.dart';
+import '../widgets/date_time_fields.dart';
 import '../widgets/difficulty_card.dart';
 import '../widgets/distance_fields.dart';
 import '../widgets/labeled_field.dart';
@@ -23,6 +25,8 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
   final _formKey = GlobalKey<FormState>();
   final _title = TextEditingController();
   final _place = TextEditingController();
+  // week 3: the town we look up for the weather
+  final _town = TextEditingController();
   final _dateText = TextEditingController();
   final _timeText = TextEditingController();
   final _miles = TextEditingController();
@@ -31,6 +35,7 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
   DateTime? _date;
   TimeOfDay? _time;
   CellService _service = CellService.limited;
+  bool _publishing = false; // week 3: true while we look up the place and save
 
   // redraws the difficulty pill every time you type in miles or gain
   @override
@@ -43,7 +48,15 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
   // cleans up all the text boxes when you leave the form
   @override
   void dispose() {
-    for (final c in [_title, _place, _dateText, _timeText, _miles, _feet]) {
+    for (final c in [
+      _title,
+      _place,
+      _town,
+      _dateText,
+      _timeText,
+      _miles,
+      _feet,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -61,29 +74,16 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
     );
   }
 
-  // opens the calendar popup, past days are greyed out
-  Future<void> _pickDate() async {
-    final now = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _date ?? now,
-      firstDate: DateTime(now.year, now.month, now.day),
-      lastDate: now.add(const Duration(days: 365)),
-    );
-    if (picked == null) return;
+  // week 3: the date picker in date_time_fields hands the day back here
+  void _setDate(DateTime picked) {
     setState(() {
       _date = picked;
       _dateText.text = longDate(picked);
     });
   }
 
-  // opens the clock popup, starts at 8 am since most hikes start early
-  Future<void> _pickTime() async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: _time ?? const TimeOfDay(hour: 8, minute: 0),
-    );
-    if (picked == null) return;
+  // week 3: same for the time picker
+  void _setTime(TimeOfDay picked) {
     setState(() {
       _time = picked;
       _timeText.text = timeText(
@@ -93,27 +93,37 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
   }
 
   // checks every box, and if it all looks good adds the hike and closes the form
-  void _publish() {
+  // week 3: looks up the town's coordinates first, if that fails the hike still publishes without weather
+  Future<void> _publish() async {
     if (!_formKey.currentState!.validate()) return;
-    final place = _place.text.trim();
+    final user = context.read<AuthProvider>().user!;
+    final hikes = context.read<HikesProvider>();
+    final navigator = Navigator.of(context);
+    setState(() => _publishing = true);
+
+    final town = _town.text.trim();
+    final spot = await WeatherService().findCoordinates(town);
     final hike = Hike(
       id: 'hike-${DateTime.now().millisecondsSinceEpoch}',
       title: _title.text.trim(),
       trailName: _title.text.trim(),
-      location: place,
-      meetingSpot: place,
+      location: town,
+      meetingSpot: _place.text.trim(),
       dateTime: _when!,
       miles: double.parse(_miles.text.trim()),
       elevationGainFeet: int.parse(_feet.text.trim()),
       cellService: _service,
-      hostName: currentUserName,
-      joinedNames: const [currentUserName], // you're the first one going
+      hostId: user.id,
+      hostName: user.name,
+      crewIds: [user.id], // you're the first one going
       gear: const [],
       planText: 'A new hike from the crew. Bring water, layers and good shoes.',
       photoPath: 'assets/images/rock.jpg',
+      latitude: spot?.latitude,
+      longitude: spot?.longitude,
     );
-    context.read<HikesProvider>().addHike(hike);
-    Navigator.of(context).pop(true);
+    await hikes.addHike(hike);
+    navigator.pop(true);
   }
 
   @override
@@ -150,32 +160,30 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
             ),
             const SizedBox(height: 16),
             LabeledField(
-              label: 'Location or meeting spot',
+              label: 'Meeting spot',
               hint: 'Trippet Ranch parking lot',
               controller: _place,
               validator: (v) => _required(v, 'Add where the crew should meet'),
             ),
             const SizedBox(height: 16),
-
-            // date and time boxes, tapping them opens the pickers
+            // week 3: the town, used for the weather forecast
             LabeledField(
-              label: 'Date',
-              hint: 'Pick a day',
-              controller: _dateText,
-              readOnly: true,
-              onTap: _pickDate,
-              suffixIcon: const Icon(Icons.calendar_today_outlined),
-              validator: (_) => _checkDate(),
+              label: 'Town or area',
+              hint: 'Topanga, CA',
+              controller: _town,
+              validator: (v) =>
+                  _required(v, 'Add the town so we can check the weather'),
             ),
             const SizedBox(height: 16),
-            LabeledField(
-              label: 'Time',
-              hint: 'Pick a start time',
-              controller: _timeText,
-              readOnly: true,
-              onTap: _pickTime,
-              suffixIcon: const Icon(Icons.schedule),
-              validator: (_) => _checkTime(),
+
+            // date and time boxes, tapping them opens the pickers
+            DateTimeFields(
+              date: _date,
+              time: _time,
+              dateText: _dateText,
+              timeText: _timeText,
+              onDatePicked: _setDate,
+              onTimePicked: _setTime,
             ),
             const SizedBox(height: 16),
 
@@ -200,9 +208,10 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
             const SizedBox(height: 28),
 
             // big green publish button at the bottom of the form
+            // week 3: greyed out with "Publishing..." while we look up the place
             FilledButton(
-              onPressed: _publish,
-              child: const Text('Publish hike'),
+              onPressed: _publishing ? null : _publish,
+              child: Text(_publishing ? 'Publishing...' : 'Publish hike'),
             ),
           ],
         ),
@@ -224,24 +233,5 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
   // shows the message under a box if it's left empty
   String? _required(String? value, String message) {
     return (value == null || value.trim().isEmpty) ? message : null;
-  }
-
-  // the date can't be missing or in the past
-  String? _checkDate() {
-    if (_date == null) return 'Pick a date for the hike';
-    final now = DateTime.now();
-    if (_date!.isBefore(DateTime(now.year, now.month, now.day))) {
-      return 'That date has already passed';
-    }
-    return null;
-  }
-
-  // the time can't be missing, or already gone if the hike is today
-  String? _checkTime() {
-    if (_time == null) return 'Pick a start time';
-    if (_when != null && _when!.isBefore(DateTime.now())) {
-      return 'That time has already passed today';
-    }
-    return null;
   }
 }
