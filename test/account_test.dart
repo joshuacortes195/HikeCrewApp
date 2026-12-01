@@ -11,16 +11,6 @@ void main() {
       expect(checkEmail(''), isNotNull);
     });
 
-    test('password needs at least 8 characters', () {
-      expect(checkPassword('1234567'), isNotNull);
-      expect(checkPassword('12345678'), isNull);
-    });
-
-    test('confirm has to match the password', () {
-      expect(checkConfirm('trailmix123', 'trailmix123'), isNull);
-      expect(checkConfirm('trailmix12', 'trailmix123'), isNotNull);
-    });
-
     test('name cannot be empty', () {
       expect(checkName('  '), isNotNull);
       expect(checkName('Juan'), isNull);

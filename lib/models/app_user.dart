@@ -6,7 +6,6 @@ class AppUser {
     required this.email,
     required this.bio,
     required this.createdAt,
-    this.password = '',
   });
 
   final int id;
@@ -14,8 +13,6 @@ class AppUser {
   final String email;
   final String bio;
   final DateTime createdAt; // shows as "Since '26" on the profile
-  // empty for the sample crew, so nobody can log in as them
-  final String password;
 
   // builds a user from a row in the users table
   factory AppUser.fromRow(Map<String, Object?> row) {
@@ -25,7 +22,6 @@ class AppUser {
       email: (row['email'] as String?) ?? '',
       bio: row['bio'] as String,
       createdAt: DateTime.parse(row['created_at'] as String),
-      password: (row['password'] as String?) ?? '',
     );
   }
 
@@ -37,7 +33,6 @@ class AppUser {
       email: email,
       bio: bio ?? this.bio,
       createdAt: createdAt,
-      password: password,
     );
   }
 }

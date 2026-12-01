@@ -10,7 +10,6 @@ class LabeledField extends StatelessWidget {
     required this.label,
     required this.hint,
     required this.controller,
-    this.obscureText = false,
     this.keyboardType,
     this.validator,
     this.readOnly = false,
@@ -21,7 +20,6 @@ class LabeledField extends StatelessWidget {
   final String label;
   final String hint;
   final TextEditingController controller;
-  final bool obscureText; // turns the typing into dots for the password box
   final TextInputType? keyboardType;
   // week 2: the error line under the box on the create hike form
   final FormFieldValidator<String>? validator;
@@ -39,7 +37,6 @@ class LabeledField extends StatelessWidget {
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
-          obscureText: obscureText,
           keyboardType: keyboardType,
           validator: validator,
           readOnly: readOnly,

@@ -194,7 +194,7 @@ class AppTheme {
         ),
       ),
 
-      // styling for text links like forgot password, sign up and view hike
+      // styling for text links like sign up and view hike
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.darkGreen,
@@ -213,7 +213,7 @@ class AppTheme {
         ),
       ),
 
-      // styling for the white text boxes, email and password on login and the search bar
+      // styling for the white text boxes, email on login and the search bar
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.white,

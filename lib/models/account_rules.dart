@@ -14,17 +14,5 @@ String? checkEmail(String? value) {
   return looksRight ? null : 'That email doesn\'t look right';
 }
 
-// password needs at least 8 characters
-String? checkPassword(String? value) {
-  if ((value ?? '').length < 8) return 'Use at least 8 characters';
-  return null;
-}
-
-// the confirm box has to match the password box
-String? checkConfirm(String? value, String password) {
-  if (value != password) return 'Passwords don\'t match';
-  return null;
-}
-
 // emails are saved lowercase so Josh@Mail.com and josh@mail.com are the same account
 String cleanEmail(String email) => email.trim().toLowerCase();

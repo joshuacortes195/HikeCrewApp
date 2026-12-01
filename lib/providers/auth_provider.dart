@@ -37,26 +37,21 @@ class AuthProvider extends ChangeNotifier {
   }
 
   // makes a new account, hands back an error message or null if it worked
-  Future<String?> signUp(String name, String email, String password) async {
+  Future<String?> signUp(String name, String email) async {
     final cleaned = cleanEmail(email);
     if (await _users.findByEmail(cleaned) != null) {
       return 'An account with that email already exists. Try logging in.';
     }
-    final user = await _users.create(
-      name: name.trim(),
-      email: cleaned,
-      password: password,
-    );
+    final user = await _users.create(name: name.trim(), email: cleaned);
     await _signIn(user);
     return null;
   }
 
-  // checks the email and password, hands back an error message or null if it worked
-  Future<String?> logIn(String email, String password) async {
+  // finds the account for that email, hands back an error message or null if it worked
+  Future<String?> logIn(String email) async {
     final user = await _users.findByEmail(cleanEmail(email));
-    // sample crew have no password, so they can't log in
-    if (user == null || user.password.isEmpty || user.password != password) {
-      return 'Wrong email or password';
+    if (user == null) {
+      return 'No account with that email. Try signing up.';
     }
     await _signIn(user);
     return null;

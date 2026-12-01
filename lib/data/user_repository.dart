@@ -22,16 +22,11 @@ class UserRepository {
   }
 
   // saves a new account, only on this phone
-  Future<AppUser> create({
-    required String name,
-    required String email,
-    required String password,
-  }) async {
+  Future<AppUser> create({required String name, required String email}) async {
     final db = await appDatabase();
     final id = await db.insert('users', {
       'name': name,
       'email': email,
-      'password': password,
       'created_at': DateTime.now().toIso8601String(),
     });
     return (await findById(id))!;

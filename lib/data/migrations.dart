@@ -4,13 +4,12 @@ const databaseVersion = 1;
 
 const migrations = <int, List<String>>{
   1: [
-    // accounts, sample crew have no email or password so they can't log in
+    // accounts, sample crew have no email so they can't log in
     '''
     CREATE TABLE users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
       email TEXT UNIQUE,
-      password TEXT,
       bio TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL
     )

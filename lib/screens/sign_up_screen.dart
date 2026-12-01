@@ -19,15 +19,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _email = TextEditingController();
-  final _password = TextEditingController();
-  final _confirm = TextEditingController();
   String? _error; // shows if the email is already taken
   bool _busy = false; // stops double taps while we save
 
   // cleans up the boxes when you leave sign up
   @override
   void dispose() {
-    for (final c in [_name, _email, _password, _confirm]) {
+    for (final c in [_name, _email]) {
       c.dispose();
     }
     super.dispose();
@@ -44,7 +42,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
       error = await context.read<AuthProvider>().signUp(
         _name.text,
         _email.text,
-        _password.text,
       );
     } catch (_) {
       error = 'Something went wrong. Try again.';
@@ -86,7 +83,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  // name, email, password and confirm boxes, each checked before saving
+                  // name and email boxes, each checked before saving
                   LabeledField(
                     label: 'Name',
                     hint: 'Joshua Cortes',
@@ -100,22 +97,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     controller: _email,
                     keyboardType: TextInputType.emailAddress,
                     validator: checkEmail,
-                  ),
-                  const SizedBox(height: 16),
-                  LabeledField(
-                    label: 'Password',
-                    hint: 'At least 8 characters',
-                    controller: _password,
-                    obscureText: true,
-                    validator: checkPassword,
-                  ),
-                  const SizedBox(height: 16),
-                  LabeledField(
-                    label: 'Confirm password',
-                    hint: 'Type it again',
-                    controller: _confirm,
-                    obscureText: true,
-                    validator: (v) => checkConfirm(v, _password.text),
                   ),
 
                   // the duplicate email message

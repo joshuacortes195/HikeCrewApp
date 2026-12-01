@@ -4,7 +4,7 @@ import '../models/hike.dart';
 
 // week 3: the sample crew and hikes, saved into the database the first time the app opens
 
-// the sample crew, they show up in going counts and gear claims but have no password so nobody can log in as them
+// the sample crew, they show up in going counts and gear claims but have no email so nobody can log in as them
 final sampleUsers = [
   for (final (id, name) in [
     (1, 'Maya'),

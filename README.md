@@ -47,10 +47,10 @@ The app doesn't forget anything anymore. Close it, reopen it, and everything is 
   - Joining, leaving, claiming, packing, adding gear, publishing and bookmarking all save right away
   - A spinner shows on first load, and if the database fails you get a friendly message with a Try again button
 - **Real accounts**
-  - Sign up with name, email, password and confirm password. Checks the email format, a password of at least 8 characters and that both passwords match
+  - Sign up with your name and email, and the email format is checked
   - Duplicate emails are turned away with a clear message
   - Accounts only live on this device in the users table, there's no server
-  - Log in shows an inline error for a wrong email or password
+  - Log in with just your email. If there's no account for it you get an inline message. There are no passwords, this week only needed a working database
   - You stay signed in after closing the app (the signed in user id is saved with shared_preferences). Log out clears it and goes back to Login
   - `AuthProvider` replaced the hardcoded current user. Joins, hosted hikes, gear claims and bookmarks belong to whoever is signed in, so two accounts on one phone each see their own My hikes
   - Edit profile saves to the database
