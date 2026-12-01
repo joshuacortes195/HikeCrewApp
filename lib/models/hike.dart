@@ -40,11 +40,14 @@ class Hike {
     required this.miles,
     required this.elevationGainFeet,
     required this.cellService,
+    required this.hostId,
     required this.hostName,
-    required this.joinedNames,
+    required this.crewIds,
     required this.gear,
     required this.planText,
     required this.photoPath,
+    this.latitude,
+    this.longitude,
   });
 
   final String id;
@@ -56,27 +59,36 @@ class Hike {
   final double miles;
   final int elevationGainFeet;
   final CellService cellService;
+  final int hostId; // week 3: the host's user id in the database
   final String hostName;
-  final List<String> joinedNames; // everyone going, the host included
+  // week 3: user ids of everyone going, the host included
+  final List<int> crewIds;
   final List<GearItem> gear; // the shared checklist on the gear tab
   final String planText;
   final String photoPath;
+  // week 3: where the trail is, null if we couldn't find it so the weather card is skipped
+  final double? latitude;
+  final double? longitude;
+
+  // week 3: true when we know where the hike is, the weather card needs this
+  bool get hasCoordinates => latitude != null && longitude != null;
 
   // figures out the easy, moderate or hard pill from miles and elevation gain
   Difficulty get difficulty => difficultyFor(miles, elevationGainFeet);
 
   // week 2: "8 going" counts the people on the list, so joining updates it right away
-  int get goingCount => joinedNames.length;
+  int get goingCount => crewIds.length;
 
   // week 2: true if the hike hasn't happened yet, splits my hikes into upcoming and past
   bool get isUpcoming => dateTime.isAfter(DateTime.now());
 
-  bool isJoinedBy(String userName) => joinedNames.contains(userName);
-  bool isHostedBy(String userName) => hostName == userName;
+  // week 3: checks by user id now, so two accounts with the same name don't mix up
+  bool isJoinedBy(int? userId) => crewIds.contains(userId);
+  bool isHostedBy(int? userId) => hostId == userId;
 
   // week 2: the gear one person is bringing, used for "Your gear: First-aid kit · Packed"
-  List<GearItem> gearClaimedBy(String userName) =>
-      gear.where((item) => item.claimedBy == userName).toList();
+  List<GearItem> gearClaimedBy(int? userId) =>
+      gear.where((item) => item.claimedById == userId).toList();
 
   // week 2: how many items are checked off, for "3 of 5 packed" on the gear tab
   int get packedCount => gear.where((item) => item.packed).length;
@@ -94,7 +106,7 @@ class Hike {
       '$milesText mi  /  $elevationGainFeet ft gain  /  ${cellService.label} service';
 
   // week 2: makes a copy with a new crew or gear list, used when you join, leave, claim or pack
-  Hike copyWith({List<String>? joinedNames, List<GearItem>? gear}) {
+  Hike copyWith({List<int>? crewIds, List<GearItem>? gear}) {
     return Hike(
       id: id,
       title: title,
@@ -105,11 +117,14 @@ class Hike {
       miles: miles,
       elevationGainFeet: elevationGainFeet,
       cellService: cellService,
+      hostId: hostId,
       hostName: hostName,
-      joinedNames: joinedNames ?? this.joinedNames,
+      crewIds: crewIds ?? this.crewIds,
       gear: gear ?? this.gear,
       planText: planText,
       photoPath: photoPath,
+      latitude: latitude,
+      longitude: longitude,
     );
   }
 }
