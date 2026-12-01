@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../data/current_user.dart';
+import '../providers/auth_provider.dart';
 import '../providers/hikes_provider.dart';
 import '../theme/app_theme.dart';
 
@@ -13,7 +13,9 @@ class ProfileStatsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // counted from the hike list, so joining or hosting bumps these right away
     final provider = context.watch<HikesProvider>();
-    final since = "Since '${memberSinceYear % 100}";
+    // week 3: the year your account was made
+    final year = context.watch<AuthProvider>().user?.createdAt.year ?? 2026;
+    final since = "Since '${year % 100}";
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),

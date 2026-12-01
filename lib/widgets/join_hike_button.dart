@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../data/current_user.dart';
 import '../models/hike.dart';
 import '../providers/hikes_provider.dart';
 
@@ -13,10 +12,11 @@ class JoinHikeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.read<HikesProvider>();
+    final provider = context.watch<HikesProvider>();
+    final userId = provider.userId; // week 3: the signed in account
 
     // hosts can't leave their own hike, so they get a lime button that does nothing
-    if (hike.isHostedBy(currentUserName)) {
+    if (hike.isHostedBy(userId)) {
       return const FilledButton(
         onPressed: null,
         child: Text('You are hosting'),
@@ -24,7 +24,7 @@ class JoinHikeButton extends StatelessWidget {
     }
 
     // already going, the outlined leave hike button takes you off the crew
-    if (hike.isJoinedBy(currentUserName)) {
+    if (hike.isJoinedBy(userId)) {
       return OutlinedButton(
         onPressed: () => provider.leaveHike(hike.id),
         style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56)),

@@ -1,29 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../providers/user_provider.dart';
+import '../providers/auth_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/edit_profile_dialog.dart';
 import '../widgets/lime_card.dart';
 import '../widgets/pill_label.dart';
 import '../widgets/profile_stats_card.dart';
-import 'login_screen.dart';
 
 // profile tab, the last tab in the bottom nav, your name, bio and hike stats
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   // runs when you tap log out, sends you back to the login screen and clears every screen behind it
+  // week 3: clears the saved session, the auth gate then shows login
   void _logOut(BuildContext context) {
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-      (route) => false,
-    );
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    context.read<AuthProvider>().logOut();
   }
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<UserProvider>();
+    // week 3: the signed in account from the database
+    final user = context.watch<AuthProvider>().user;
+    // only empty for a split second while logging out
+    if (user == null) return const SizedBox.shrink();
     final text = Theme.of(context).textTheme;
 
     return SafeArea(
@@ -54,7 +55,10 @@ class ProfileScreen extends StatelessWidget {
                 // week 2: your name and bio, both change when you save edit profile
                 Text(user.name, style: text.headlineLarge),
                 const SizedBox(height: 6),
-                Text(user.bio, style: text.bodyMedium),
+                Text(
+                  user.bio.isEmpty ? 'Add a line about you.' : user.bio,
+                  style: text.bodyMedium,
+                ),
                 const SizedBox(height: 16),
 
                 // week 2: edit profile button, opens the popup

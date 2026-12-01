@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../models/hike.dart';
 import '../providers/hikes_provider.dart';
-import '../providers/user_provider.dart';
 import '../theme/app_theme.dart';
 import 'pill_label.dart';
 
@@ -26,8 +25,8 @@ class HikeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    // week 2: your edited name if you're the host, otherwise the host's first name
-    final hostName = context.watch<UserProvider>().nameFor(hike.hostName);
+    // week 3: the host's name now comes from the users table
+    final hostName = hike.hostName;
 
     // makes the whole card tappable, not just the view hike link
     return InkWell(

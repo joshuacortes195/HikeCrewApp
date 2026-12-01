@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../data/current_user.dart';
 import '../models/gear_item.dart';
 import '../providers/hikes_provider.dart';
 
@@ -12,12 +11,12 @@ class GearRow extends StatelessWidget {
   final String hikeId;
   final GearItem item;
 
-  // the grey line under the name, like You · Packed, Joshua · Not packed or Unclaimed
-  String get _statusLine {
+  // the grey line under the name, like You · Packed, Maya · Not packed or Unclaimed
+  String _statusLine(int? userId) {
     if (!item.isClaimed) return 'Unclaimed';
-    final who = item.canPack(currentUserName)
+    final who = item.canPack(userId)
         ? 'You'
-        : item.claimedBy.split(' ').first;
+        : item.claimedByName.split(' ').first;
     return '$who · ${item.packed ? 'Packed' : 'Not packed'}';
   }
 
@@ -25,7 +24,8 @@ class GearRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.read<HikesProvider>();
     final text = Theme.of(context).textTheme;
-    final mine = item.canPack(currentUserName);
+    final userId = provider.userId; // week 3: the signed in account
+    final mine = item.canPack(userId);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -47,7 +47,7 @@ class GearRow extends StatelessWidget {
               children: [
                 Text(item.name, style: text.titleMedium),
                 const SizedBox(height: 2),
-                Text(_statusLine, style: text.bodySmall),
+                Text(_statusLine(userId), style: text.bodySmall),
               ],
             ),
           ),
@@ -66,7 +66,7 @@ class GearRow extends StatelessWidget {
         child: const Text('Claim'),
       );
     }
-    if (!item.canPack(currentUserName) && !item.packed) {
+    if (!item.canPack(provider.userId) && !item.packed) {
       return Padding(
         padding: const EdgeInsets.only(right: 12),
         child: Text('Claimed', style: Theme.of(context).textTheme.bodySmall),

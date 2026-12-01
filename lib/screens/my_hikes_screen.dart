@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../data/current_user.dart';
 import '../models/hike.dart';
 import '../providers/hikes_provider.dart';
 import '../widgets/create_hike_button.dart';
@@ -126,7 +125,9 @@ class _MyHikesScreenState extends State<MyHikesScreen> {
 
   // week 2: "Your gear: First-aid kit · Packed", only if you've claimed something on that hike
   String? _gearLine(Hike hike) {
-    final mine = hike.gearClaimedBy(currentUserName);
+    // week 3: the signed in account
+    final userId = context.read<HikesProvider>().userId;
+    final mine = hike.gearClaimedBy(userId);
     if (mine.isEmpty) return null;
     final items = mine.map(
       (item) => '${item.name} · ${item.packed ? 'Packed' : 'Not packed'}',

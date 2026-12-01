@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
+import '../models/account_rules.dart';
+import '../providers/auth_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/labeled_field.dart';
-import 'home_shell.dart';
+import '../widgets/login_header.dart';
+import 'sign_up_screen.dart';
 
-// login screen, the first screen you see when the app opens, no real accounts yet
+// login screen, the first screen you see when the app opens
+// week 3: checks the email and password against the account saved on this phone
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -14,8 +18,11 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  String? _error; // week 3: "wrong email or password" under the password box
+  bool _busy = false; // week 3: stops double taps while we check
 
   // cleans up the email and password boxes when you leave the login screen
   @override
@@ -25,10 +32,31 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  // runs when you tap log in or sign up, takes you to the all hikes screen so back won't return here
-  void _goToHome() {
+  // week 3: runs when you tap log in, the auth gate swaps to home if it works
+  Future<void> _logIn() async {
+    setState(() => _error = null);
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _busy = true);
+    String? error;
+    try {
+      error = await context.read<AuthProvider>().logIn(
+        _emailController.text,
+        _passwordController.text,
+      );
+    } catch (_) {
+      error = 'Something went wrong. Try again.';
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _error = error;
+    });
+  }
+
+  // week 3: opens the sign up screen
+  void _openSignUp() {
     Navigator.of(context)
-        .pushReplacement(MaterialPageRoute(builder: (_) => const HomeShell()));
+        .push(MaterialPageRoute(builder: (_) => const SignUpScreen()));
   }
 
   @override
@@ -39,141 +67,114 @@ class _LoginScreenState extends State<LoginScreen> {
       body: SafeArea(
         child: ListView(
           children: [
-            _header(),
+            const LoginHeader(),
 
             // everything under the photo, the headline, the form and the links
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Better trails.\nEven better company.',
-                    style: text.headlineMedium,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Find your people. Make a plan. Head outside.',
-                    style: text.bodyMedium,
-                  ),
-                  const SizedBox(height: 32),
-                  Text(
-                    'Your next adventure starts here',
-                    style: text.titleLarge?.copyWith(fontSize: 21),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Log in to find a hike and meet your crew.',
-                    style: text.bodyMedium,
-                  ),
-                  const SizedBox(height: 24),
-
-                  // the email and password boxes
-                  LabeledField(
-                    label: 'Email',
-                    hint: 'you@example.com',
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                  ),
-                  const SizedBox(height: 16),
-                  LabeledField(
-                    label: 'Password',
-                    hint: 'Enter your password',
-                    controller: _passwordController,
-                    obscureText: true,
-                  ),
-
-                  // forgot password link under the password box, does nothing yet
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () {},
-                      child: const Text('Forgot password?'),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Better trails.\nEven better company.',
+                      style: text.headlineMedium,
                     ),
-                  ),
-                  const SizedBox(height: 8),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Find your people. Make a plan. Head outside.',
+                      style: text.bodyMedium,
+                    ),
+                    const SizedBox(height: 32),
+                    Text(
+                      'Your next adventure starts here',
+                      style: text.titleLarge?.copyWith(fontSize: 21),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Log in to find a hike and meet your crew.',
+                      style: text.bodyMedium,
+                    ),
+                    const SizedBox(height: 24),
 
-                  // big green log in button, takes you to the all hikes screen
-                  FilledButton(
-                    onPressed: _goToHome,
-                    child: const Text('Log in'),
-                  ),
-                  const SizedBox(height: 12),
+                    // the email and password boxes
+                    LabeledField(
+                      label: 'Email',
+                      hint: 'you@example.com',
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      validator: checkEmail,
+                    ),
+                    const SizedBox(height: 16),
+                    LabeledField(
+                      label: 'Password',
+                      hint: 'Enter your password',
+                      controller: _passwordController,
+                      obscureText: true,
+                      validator: (v) =>
+                          (v ?? '').isEmpty ? 'Enter your password' : null,
+                    ),
 
-                  // "New to the crew? Sign up" under the log in button, also goes straight in for now
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
+                    // week 3: the inline error when the email or password is wrong
+                    if (_error != null) ...[
+                      const SizedBox(height: 10),
                       Text(
-                        'New to the crew?',
-                        style: text.bodyLarge?.copyWith(
-                          color: AppColors.darkGreen,
+                        _error!,
+                        style: text.bodyMedium?.copyWith(
+                          color: AppColors.orange,
                         ),
                       ),
-                      TextButton(
-                        onPressed: _goToHome,
-                        child: const Text('Sign up'),
-                      ),
                     ],
-                  ),
-                  const SizedBox(height: 16),
-                  // small terms line at the very bottom of the login screen
-                  Center(
-                    child: Text(
-                      'By continuing, you agree to our Terms & Privacy.',
-                      style: text.bodySmall,
+
+                    // forgot password link under the password box, does nothing yet
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () {},
+                        child: const Text('Forgot password?'),
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+
+                    // big green log in button, greyed out while we check
+                    FilledButton(
+                      onPressed: _busy ? null : _logIn,
+                      child: Text(_busy ? 'Logging in...' : 'Log in'),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // "New to the crew? Sign up" under the log in button, opens sign up
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'New to the crew?',
+                          style: text.bodyLarge?.copyWith(
+                            color: AppColors.darkGreen,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: _openSignUp,
+                          child: const Text('Sign up'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    // small terms line at the very bottom of the login screen
+                    Center(
+                      child: Text(
+                        'By continuing, you agree to our Terms & Privacy.',
+                        style: text.bodySmall,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
         ),
       ),
-    );
-  }
-
-  // rock photo at the top of the login screen with the hike crew logo pill in the corner
-  Widget _header() {
-    return Stack(
-      children: [
-        Image.asset(
-          'assets/images/rock.jpg',
-          height: 270,
-          width: double.infinity,
-          fit: BoxFit.cover,
-        ),
-        Positioned(
-          top: 16,
-          left: 16,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-            decoration: const ShapeDecoration(
-              color: AppColors.cream,
-              shape: StadiumBorder(),
-            ),
-            // the mountain icon and "hike crew" text inside the logo pill
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.landscape_outlined,
-                  color: AppColors.darkGreen,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'hike crew',
-                  style: GoogleFonts.inter(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.5,
-                    color: AppColors.darkGreen,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

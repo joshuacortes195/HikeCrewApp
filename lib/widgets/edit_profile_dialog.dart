@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../providers/user_provider.dart';
+import '../providers/auth_provider.dart';
+import '../providers/hikes_provider.dart';
 
 // week 2: the popup from edit profile, lets you change your name and bio
 class EditProfileDialog extends StatefulWidget {
@@ -14,10 +15,10 @@ class EditProfileDialog extends StatefulWidget {
 class _EditProfileDialogState extends State<EditProfileDialog> {
   // starts the boxes filled in with what's on your profile now
   late final _name = TextEditingController(
-    text: context.read<UserProvider>().name,
+    text: context.read<AuthProvider>().user?.name,
   );
   late final _bio = TextEditingController(
-    text: context.read<UserProvider>().bio,
+    text: context.read<AuthProvider>().user?.bio,
   );
   String? _nameError; // shows under the name box if you clear it
 
@@ -30,16 +31,17 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
   }
 
   // runs when you tap save, your name can't be empty
-  void _save() {
+  // week 3: saves to the database, then reloads the hikes so "Hosted by" shows the new name
+  Future<void> _save() async {
     if (_name.text.trim().isEmpty) {
       setState(() => _nameError = 'Your name can\'t be empty');
       return;
     }
-    context.read<UserProvider>().updateProfile(
-      name: _name.text,
-      bio: _bio.text,
-    );
-    Navigator.of(context).pop();
+    final hikes = context.read<HikesProvider>();
+    final navigator = Navigator.of(context);
+    await context.read<AuthProvider>().updateProfile(_name.text, _bio.text);
+    await hikes.loadHikes();
+    navigator.pop();
   }
 
   @override
