@@ -7,6 +7,7 @@ import '../providers/hikes_provider.dart';
 import '../theme/app_theme.dart';
 
 // the all hikes, easy, moderate and hard chips under the search bar on the all hikes screen
+// week 3: plus a saved chip at the end that shows only your bookmarks
 class DifficultyFilterBar extends StatelessWidget {
   const DifficultyFilterBar({super.key});
 
@@ -25,6 +26,22 @@ class DifficultyFilterBar extends StatelessWidget {
               padding: const EdgeInsets.only(right: 8),
               child: _chip(provider, option),
             ),
+          // week 3: the saved chip, turns dark green when picked like the others
+          ChoiceChip(
+            avatar: Icon(
+              Icons.bookmark,
+              size: 18,
+              color: provider.savedOnly ? AppColors.white : AppColors.darkGreen,
+            ),
+            label: const Text('Saved'),
+            selected: provider.savedOnly,
+            showCheckmark: false,
+            onSelected: (_) => provider.showSaved(),
+            labelStyle: GoogleFonts.inter(
+              fontWeight: FontWeight.w600,
+              color: provider.savedOnly ? AppColors.white : AppColors.darkGreen,
+            ),
+          ),
         ],
       ),
     );
@@ -32,7 +49,8 @@ class DifficultyFilterBar extends StatelessWidget {
 
   // one chip, turns dark green with white text when it's picked
   Widget _chip(HikesProvider provider, Difficulty? option) {
-    final selected = provider.selectedDifficulty == option;
+    final selected =
+        !provider.savedOnly && provider.selectedDifficulty == option;
 
     return ChoiceChip(
       label: Text(option?.label ?? 'All hikes'),

@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 import '../widgets/create_hike_button.dart';
 import '../widgets/difficulty_filter_bar.dart';
 import '../widgets/hike_card.dart';
+import '../widgets/retry_message.dart';
 import '../widgets/screen_header.dart';
 import 'hike_details_screen.dart';
 
@@ -56,13 +57,19 @@ class AllHikesScreen extends StatelessWidget {
           const SizedBox(height: 16),
 
           // the bottom part, a spinner while loading, an empty message if a chip has no hikes, or the hike cards
+          // week 3: or a retry message if the database couldn't load
           if (provider.isLoading)
             const Center(child: CircularProgressIndicator())
+          else if (provider.loadFailed)
+            RetryMessage(
+              message: 'We couldn\'t load the hikes saved on your phone.',
+              onRetry: provider.loadHikes,
+            )
           else if (hikes.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 40),
               child: Text(
-                'No hikes here yet. Try another filter.',
+                _emptyMessage(provider),
                 textAlign: TextAlign.center,
                 style: text.bodyMedium,
               ),
@@ -79,6 +86,17 @@ class AllHikesScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  // week 3: the empty message changes with what you're filtering by
+  String _emptyMessage(HikesProvider provider) {
+    if (provider.isSearching) {
+      return 'No hikes match your search. Try other words.';
+    }
+    if (provider.savedOnly) {
+      return 'No saved hikes yet. Tap the bookmark on a hike to save it.';
+    }
+    return 'No hikes here yet. Try another filter.';
   }
 
   // makes the search bar a rounded pill shape
