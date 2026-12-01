@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-import '../data/password_hasher.dart';
 import '../data/session_store.dart';
 import '../data/user_repository.dart';
 import '../models/account_rules.dart';
@@ -43,12 +42,10 @@ class AuthProvider extends ChangeNotifier {
     if (await _users.findByEmail(cleaned) != null) {
       return 'An account with that email already exists. Try logging in.';
     }
-    final salt = newSalt();
     final user = await _users.create(
       name: name.trim(),
       email: cleaned,
-      passwordHash: hashPassword(password, salt),
-      salt: salt,
+      password: password,
     );
     await _signIn(user);
     return null;
@@ -57,8 +54,8 @@ class AuthProvider extends ChangeNotifier {
   // checks the email and password, hands back an error message or null if it worked
   Future<String?> logIn(String email, String password) async {
     final user = await _users.findByEmail(cleanEmail(email));
-    if (user == null ||
-        !passwordMatches(password, user.salt, user.passwordHash)) {
+    // sample crew have no password, so they can't log in
+    if (user == null || user.password.isEmpty || user.password != password) {
       return 'Wrong email or password';
     }
     await _signIn(user);

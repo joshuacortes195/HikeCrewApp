@@ -10,8 +10,7 @@ const migrations = <int, List<String>>{
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
       email TEXT UNIQUE,
-      password_hash TEXT,
-      salt TEXT,
+      password TEXT,
       bio TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL
     )

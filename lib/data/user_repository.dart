@@ -21,19 +21,17 @@ class UserRepository {
     return rows.isEmpty ? null : AppUser.fromRow(rows.first);
   }
 
-  // saves a new account with the hash and salt, never the plain password
+  // saves a new account, only on this phone
   Future<AppUser> create({
     required String name,
     required String email,
-    required String passwordHash,
-    required String salt,
+    required String password,
   }) async {
     final db = await appDatabase();
     final id = await db.insert('users', {
       'name': name,
       'email': email,
-      'password_hash': passwordHash,
-      'salt': salt,
+      'password': password,
       'created_at': DateTime.now().toIso8601String(),
     });
     return (await findById(id))!;

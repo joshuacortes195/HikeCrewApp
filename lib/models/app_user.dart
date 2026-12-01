@@ -6,8 +6,7 @@ class AppUser {
     required this.email,
     required this.bio,
     required this.createdAt,
-    this.passwordHash = '',
-    this.salt = '',
+    this.password = '',
   });
 
   final int id;
@@ -15,9 +14,8 @@ class AppUser {
   final String email;
   final String bio;
   final DateTime createdAt; // shows as "Since '26" on the profile
-  // never the real password, see password_hasher.dart
-  final String passwordHash;
-  final String salt;
+  // empty for the sample crew, so nobody can log in as them
+  final String password;
 
   // builds a user from a row in the users table
   factory AppUser.fromRow(Map<String, Object?> row) {
@@ -27,8 +25,7 @@ class AppUser {
       email: (row['email'] as String?) ?? '',
       bio: row['bio'] as String,
       createdAt: DateTime.parse(row['created_at'] as String),
-      passwordHash: (row['password_hash'] as String?) ?? '',
-      salt: (row['salt'] as String?) ?? '',
+      password: (row['password'] as String?) ?? '',
     );
   }
 
@@ -40,8 +37,7 @@ class AppUser {
       email: email,
       bio: bio ?? this.bio,
       createdAt: createdAt,
-      passwordHash: passwordHash,
-      salt: salt,
+      password: password,
     );
   }
 }

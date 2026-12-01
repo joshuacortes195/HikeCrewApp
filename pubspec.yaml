@@ -23,8 +23,6 @@ dependencies:
   path: ^1.9.1
   # week 3: remembers who's signed in between app launches
   shared_preferences: ^2.5.6
-  # week 3: salted sha 256 password hashes
-  crypto: ^3.0.8
   # week 3: talks to open-meteo for the weather card
   http: ^1.6.0
 

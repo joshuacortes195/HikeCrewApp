@@ -49,7 +49,7 @@ The app doesn't forget anything anymore. Close it, reopen it, and everything is 
 - **Real accounts**
   - Sign up with name, email, password and confirm password. Checks the email format, a password of at least 8 characters and that both passwords match
   - Duplicate emails are turned away with a clear message
-  - Passwords are stored as a salted SHA-256 hash with a random salt per account, never as plain text. Accounts only live on this device, there's no server
+  - Accounts only live on this device in the users table, there's no server
   - Log in shows an inline error for a wrong email or password
   - You stay signed in after closing the app (the signed in user id is saved with shared_preferences). Log out clears it and goes back to Login
   - `AuthProvider` replaced the hardcoded current user. Joins, hosted hikes, gear claims and bookmarks belong to whoever is signed in, so two accounts on one phone each see their own My hikes
@@ -66,7 +66,7 @@ The app doesn't forget anything anymore. Close it, reopen it, and everything is 
   - Open-Meteo only forecasts about 16 days ahead, so later hikes say "Forecast available closer to the hike"
   - Small spinner while loading, and "Could not load the forecast" with Try again if it fails
   - The networking is in `WeatherService` and the parsing and GO rule are in `lib/models/forecast.dart`, so they're tested without internet
-- **Tests** for password hashing and the sign up rules, the difficulty rule, the search filter, weather parsing and the GO rule, plus the provider tests from week 2 updated for accounts
+- **Tests** for the sign up rules, the difficulty rule, the search filter, weather parsing and the GO rule, plus the provider tests from week 2 updated for accounts
 
 ## How to run it
 
@@ -92,7 +92,7 @@ lib/
   main.dart        starts the app
   theme/           colors, fonts and widget styles
   models/          Hike, GearItem, AppUser, the forecast, search and sign up rules
-  data/            the database, repositories, saved session, password hashing and weather service
+  data/            the database, repositories, saved session and weather service
   providers/       app state with Provider
   screens/         full screens
   widgets/         reusable pieces like the hike card
@@ -105,5 +105,4 @@ lib/
 - intl for formatting dates and times
 - sqflite and path for the local database
 - shared_preferences to remember who's signed in
-- crypto for the salted SHA-256 password hashes
 - http to call the Open-Meteo forecast and geocoding APIs
