@@ -96,7 +96,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     // the email box
                     LabeledField(
                       label: 'Email',
-                      hint: 'you@example.com',
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       validator: checkEmail,

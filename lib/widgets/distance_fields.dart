@@ -27,7 +27,6 @@ class DistanceFields extends StatelessWidget {
         Expanded(
           child: LabeledField(
             label: 'Distance (mi)',
-            hint: '4.6',
             controller: miles,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             validator: (_) => milesValid ? null : 'Enter miles, like 4.6',
@@ -38,7 +37,6 @@ class DistanceFields extends StatelessWidget {
         Expanded(
           child: LabeledField(
             label: 'Elevation gain (ft)',
-            hint: '850',
             controller: feet,
             keyboardType: TextInputType.number,
             validator: (_) => feetValid ? null : 'Enter feet, like 850',

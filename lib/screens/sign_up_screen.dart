@@ -86,14 +86,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   // name and email boxes, each checked before saving
                   LabeledField(
                     label: 'Name',
-                    hint: 'Joshua Cortes',
                     controller: _name,
                     validator: checkName,
                   ),
                   const SizedBox(height: 16),
                   LabeledField(
                     label: 'Email',
-                    hint: 'you@example.com',
                     controller: _email,
                     keyboardType: TextInputType.emailAddress,
                     validator: checkEmail,

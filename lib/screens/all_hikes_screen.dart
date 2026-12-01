@@ -39,7 +39,6 @@ class AllHikesScreen extends StatelessWidget {
           TextField(
             onChanged: provider.search,
             decoration: InputDecoration(
-              hintText: 'Search hikes or meeting spots',
               prefixIcon: const Icon(Icons.search),
               enabledBorder: _pillBorder(AppColors.border),
               focusedBorder: _pillBorder(Theme.of(context).colorScheme.primary),

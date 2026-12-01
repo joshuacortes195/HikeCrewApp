@@ -56,7 +56,6 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
             controller: _name,
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
-              hintText: 'Your name',
               errorText: _nameError,
             ),
           ),
@@ -64,7 +63,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
           TextField(
             controller: _bio,
             maxLines: 2,
-            decoration: const InputDecoration(hintText: 'A line about you'),
+            decoration: const InputDecoration(),
           ),
         ],
       ),

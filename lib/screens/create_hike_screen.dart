@@ -154,14 +154,12 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
             // title and meeting spot, both required
             LabeledField(
               label: 'Hike title',
-              hint: 'Sunrise at Eagle Rock',
               controller: _title,
               validator: (v) => _required(v, 'Give your hike a title'),
             ),
             const SizedBox(height: 16),
             LabeledField(
               label: 'Meeting spot',
-              hint: 'Trippet Ranch parking lot',
               controller: _place,
               validator: (v) => _required(v, 'Add where the crew should meet'),
             ),
@@ -169,7 +167,6 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
             // week 3: the town, used for the weather forecast
             LabeledField(
               label: 'Town or area',
-              hint: 'Topanga, CA',
               controller: _town,
               validator: (v) =>
                   _required(v, 'Add the town so we can check the weather'),

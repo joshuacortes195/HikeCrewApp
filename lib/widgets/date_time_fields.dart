@@ -62,7 +62,6 @@ class DateTimeFields extends StatelessWidget {
         // date box, tapping it opens the calendar
         LabeledField(
           label: 'Date',
-          hint: 'Pick a day',
           controller: dateText,
           readOnly: true,
           onTap: () => _pickDate(context),
@@ -73,7 +72,6 @@ class DateTimeFields extends StatelessWidget {
         // time box, tapping it opens the clock
         LabeledField(
           label: 'Time',
-          hint: 'Pick a start time',
           controller: timeText,
           readOnly: true,
           onTap: () => _pickTime(context),

@@ -8,7 +8,6 @@ class LabeledField extends StatelessWidget {
   const LabeledField({
     super.key,
     required this.label,
-    required this.hint,
     required this.controller,
     this.keyboardType,
     this.validator,
@@ -18,7 +17,6 @@ class LabeledField extends StatelessWidget {
   });
 
   final String label;
-  final String hint;
   final TextEditingController controller;
   final TextInputType? keyboardType;
   // week 2: the error line under the box on the create hike form
@@ -41,7 +39,8 @@ class LabeledField extends StatelessWidget {
           validator: validator,
           readOnly: readOnly,
           onTap: onTap,
-          decoration: InputDecoration(hintText: hint, suffixIcon: suffixIcon),
+          // week 3: no light example text inside the box
+          decoration: InputDecoration(suffixIcon: suffixIcon),
         ),
       ],
     );

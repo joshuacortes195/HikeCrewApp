@@ -40,7 +40,6 @@ class _AddGearDialogState extends State<AddGearDialog> {
         textCapitalization: TextCapitalization.sentences,
         onSubmitted: (_) => _add(),
         decoration: InputDecoration(
-          hintText: 'Like headlamps or sunscreen',
           errorText: _error,
         ),
       ),
