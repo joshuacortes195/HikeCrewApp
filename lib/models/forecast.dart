@@ -1,3 +1,5 @@
+import 'conditions.dart';
+
 // week 3: the weather for a hike day, read out of the open-meteo answer so it can be tested without internet
 
 // open-meteo only forecasts about 16 days out, today plus 15 more
@@ -38,10 +40,12 @@ class WeatherCheck {
 }
 
 // the go rule, rain under 40 percent, wind under 25 mph and a high between 40 and 95, otherwise the main reason why not
+// week 4: tempLabel lets the hourly nws forecast say "at the start" instead of "high of"
 WeatherCheck weatherCheck({
   required int rainChance,
   required double windMph,
   required double highF,
+  String tempLabel = 'high of',
 }) {
   if (rainChance >= 40) {
     return WeatherCheck(isGo: false, reason: '$rainChance% chance of rain');
@@ -55,11 +59,14 @@ WeatherCheck weatherCheck({
   if (highF < 40) {
     return WeatherCheck(
       isGo: false,
-      reason: 'Cold, high of ${highF.round()}°F',
+      reason: 'Cold, $tempLabel ${highF.round()}°F',
     );
   }
   if (highF > 95) {
-    return WeatherCheck(isGo: false, reason: 'Hot, high of ${highF.round()}°F');
+    return WeatherCheck(
+      isGo: false,
+      reason: 'Hot, $tempLabel ${highF.round()}°F',
+    );
   }
   return const WeatherCheck(isGo: true, reason: 'Conditions look good');
 }
@@ -92,6 +99,15 @@ class DayForecast {
       weatherCode: (first('weather_code') ?? -1).toInt(),
     );
   }
+
+  // week 4: the same day in the shape the weather card uses for either source
+  Conditions toConditions() => Conditions(
+    tempF: highF,
+    summary: conditionFor(weatherCode),
+    detailLine: dayLine,
+    check: check,
+    source: 'Open-Meteo',
+  );
 
   // the short word like Mostly sunny
   String get condition => conditionFor(weatherCode);

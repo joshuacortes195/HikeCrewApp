@@ -9,6 +9,10 @@ import '../models/forecast.dart';
 // week 4: the place lookup moved to google places, this is just the forecast now
 // open-meteo is free and needs no api key
 class WeatherService {
+  // week 4: the tests hand in a fake client so they don't need internet
+  WeatherService({http.Client? client}) : _client = client ?? http.Client();
+
+  final http.Client _client;
   static const _timeout = Duration(seconds: 10);
 
   // gets the forecast for one day at one spot, in fahrenheit and mph
@@ -30,7 +34,7 @@ class WeatherService {
       'start_date': date,
       'end_date': date,
     });
-    final response = await http.get(url).timeout(_timeout);
+    final response = await _client.get(url).timeout(_timeout);
     if (response.statusCode != 200) {
       throw Exception('forecast request failed');
     }
