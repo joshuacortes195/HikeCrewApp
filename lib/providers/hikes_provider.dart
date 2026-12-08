@@ -208,6 +208,20 @@ class HikesProvider extends ChangeNotifier {
     }
   }
 
+  // week 4: saves the host's changes from manage hike, only the host can do this
+  Future<bool> updateHike(Hike hike) async {
+    final current = hikeById(hike.id);
+    if (current == null || !current.isHostedBy(_userId)) return false;
+    return _save(() => _repository.updateHike(hike));
+  }
+
+  // week 4: the host cancels, it drops out of everyone's lists
+  Future<bool> cancelHike(String hikeId) async {
+    final hike = hikeById(hikeId);
+    if (hike == null || !hike.isHostedBy(_userId)) return false;
+    return _save(() => _repository.cancelHike(hikeId));
+  }
+
   // week 4: after edit profile, puts your new name on every hike you're in
   Future<bool> renameInHikes(String name) async {
     final userId = _userId;

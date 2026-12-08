@@ -4,11 +4,18 @@ import '../models/hike.dart';
 import '../theme/app_theme.dart';
 
 // week 2: the small card under "You are hosting" on my hikes, with a manage hike link
+// week 4: the manage link opens manage hike now, tapping the rest of the card still opens details
 class HostingCard extends StatelessWidget {
-  const HostingCard({super.key, required this.hike, required this.onTap});
+  const HostingCard({
+    super.key,
+    required this.hike,
+    required this.onTap,
+    required this.onManage,
+  });
 
   final Hike hike;
   final VoidCallback onTap; // opens the hike details
+  final VoidCallback onManage; // week 4: opens manage hike
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +66,7 @@ class HostingCard extends StatelessWidget {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: TextButton(
-                        onPressed: onTap,
+                        onPressed: onManage,
                         style: TextButton.styleFrom(padding: EdgeInsets.zero),
                         child: const Text('Manage hike →'),
                       ),

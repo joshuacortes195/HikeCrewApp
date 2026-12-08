@@ -1,3 +1,4 @@
+import '../models/chat_message.dart';
 import '../models/gear_item.dart';
 import '../models/hike.dart';
 
@@ -10,6 +11,10 @@ abstract class HikeRepository {
 
   // week 4: saves a newly published hike and hands back its new id
   Future<String> addHike(Hike hike);
+
+  // week 4: the host saves changes from manage hike, or cancels it
+  Future<void> updateHike(Hike hike);
+  Future<void> cancelHike(String hikeId);
 
   // week 4: join hike and leave hike, only ever touch the signed in person's own spot
   Future<void> joinHike(String hikeId, String userId, String userName);
@@ -30,6 +35,17 @@ abstract class HikeRepository {
   );
   Future<void> unclaimGear(String hikeId, String gearId);
   Future<void> setPacked(String hikeId, String gearId, bool packed);
+  Future<void> removeGear(String hikeId, String gearId);
+
+  // week 4: the crew chat, the latest 100 messages, oldest first
+  Stream<List<ChatMessage>> watchMessages(String hikeId);
+  Future<void> sendMessage(
+    String hikeId,
+    String authorId,
+    String authorName,
+    String text,
+  );
+  Future<void> deleteMessage(String hikeId, String messageId);
 
   // week 4: the bookmarks for one account, live
   Stream<Set<String>> watchSaved(String userId);

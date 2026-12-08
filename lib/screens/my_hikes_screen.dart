@@ -9,6 +9,7 @@ import '../widgets/hike_card.dart';
 import '../widgets/hosting_card.dart';
 import '../widgets/lime_card.dart';
 import '../widgets/screen_header.dart';
+import 'create_hike_screen.dart';
 import 'hike_details_screen.dart';
 
 // my hikes tab, the middle tab in the bottom nav, hikes you're going on and hosting
@@ -123,6 +124,7 @@ class _MyHikesScreenState extends State<MyHikesScreen> {
           child: HostingCard(
             hike: hike,
             onTap: () => openHikeDetails(context, hike),
+            onManage: () => openManageHike(context, hike),
           ),
         ),
     ];

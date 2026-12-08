@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'hike.dart';
+
 // week 4: what google places sends back, read out of the json so it can be tested without internet
 
 // one row in the suggestions list under the location box
@@ -52,6 +54,20 @@ class PlaceDetails {
   final String address;
   final double latitude;
   final double longitude;
+
+  // the place already saved on a hike, so manage hike starts with it picked, null for a typed spot
+  static PlaceDetails? savedOn(Hike? hike) {
+    if (hike == null || !hike.hasCoordinates || hike.placeName.isEmpty) {
+      return null;
+    }
+    return PlaceDetails(
+      placeId: hike.placeId ?? '',
+      name: hike.placeName,
+      address: hike.formattedAddress,
+      latitude: hike.latitude!,
+      longitude: hike.longitude!,
+    );
+  }
 
   // reads the place details answer, asked for only id, displayName, formattedAddress and location
   factory PlaceDetails.fromJson(Map<String, dynamic> json) {

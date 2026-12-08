@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/hike.dart';
 import '../providers/hikes_provider.dart';
+import '../screens/create_hike_screen.dart';
 
 // week 2: the big button stuck to the bottom of the hike details screen, join, leave or you are hosting
 // week 4: shows a message if the change couldn't save
@@ -29,11 +30,21 @@ class JoinHikeButton extends StatelessWidget {
     final provider = context.watch<HikesProvider>();
     final userId = provider.userId; // week 3: the signed in account
 
-    // hosts can't leave their own hike, so they get a lime button that does nothing
-    if (hike.isHostedBy(userId)) {
+    // week 4: a cancelled hike can't be joined or managed anymore
+    if (hike.isCancelled) {
       return const FilledButton(
         onPressed: null,
-        child: Text('You are hosting'),
+        child: Text('This hike was cancelled'),
+      );
+    }
+
+    // hosts can't leave their own hike, so they get a lime button that does nothing
+    // week 4: now it opens manage hike
+    if (hike.isHostedBy(userId)) {
+      return FilledButton.icon(
+        onPressed: () => openManageHike(context, hike),
+        icon: const Icon(Icons.edit_outlined),
+        label: const Text('Manage hike'),
       );
     }
 

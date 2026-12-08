@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../models/chat_message.dart';
 import '../models/gear_item.dart';
 import '../models/hike.dart';
 import 'hike_repository.dart';
@@ -16,6 +17,7 @@ class InMemoryHikeRepository implements HikeRepository {
 
   final Map<String, Hike> _hikes = {};
   final Map<String, List<GearItem>> _gear = {}; // hike id to its checklist
+  final Map<String, List<ChatMessage>> _messages = {}; // hike id to its chat
   final Map<String, Set<String>> _saved = {}; // user id to bookmarked hike ids
   final _changes = StreamController<void>.broadcast();
   int _nextId = 1;
@@ -41,6 +43,25 @@ class InMemoryHikeRepository implements HikeRepository {
     _hikes[id] = hike.copyWith(id: id);
     _changed();
     return id;
+  }
+
+  // swaps in the host's changes, keeping the crew
+  @override
+  Future<void> updateHike(Hike hike) async {
+    final current = _hikes[hike.id]!;
+    _hikes[hike.id] = hike.copyWith(
+      participantIds: current.participantIds,
+      participantNames: current.participantNames,
+      status: current.status,
+    );
+    _changed();
+  }
+
+  // marks it cancelled
+  @override
+  Future<void> cancelHike(String hikeId) async {
+    _hikes[hikeId] = _hikes[hikeId]!.copyWith(status: HikeStatus.cancelled);
+    _changed();
   }
 
   // adds you to the crew, same as the array update in firestore
@@ -125,6 +146,44 @@ class InMemoryHikeRepository implements HikeRepository {
   @override
   Future<void> setPacked(String hikeId, String gearId, bool packed) async {
     _setItem(hikeId, _item(hikeId, gearId).copyWith(packed: packed));
+  }
+
+  @override
+  Future<void> removeGear(String hikeId, String gearId) async {
+    _gear[hikeId]?.removeWhere((item) => item.id == gearId);
+    _changed();
+  }
+
+  // the chat, oldest first like the real one
+  @override
+  Stream<List<ChatMessage>> watchMessages(String hikeId) =>
+      _watch(() => [...?_messages[hikeId]]);
+
+  @override
+  Future<void> sendMessage(
+    String hikeId,
+    String authorId,
+    String authorName,
+    String text,
+  ) async {
+    _messages
+        .putIfAbsent(hikeId, () => [])
+        .add(
+          ChatMessage(
+            id: 'msg-${_nextId++}',
+            authorId: authorId,
+            authorName: authorName,
+            text: text,
+            createdAt: DateTime.now(),
+          ),
+        );
+    _changed();
+  }
+
+  @override
+  Future<void> deleteMessage(String hikeId, String messageId) async {
+    _messages[hikeId]?.removeWhere((m) => m.id == messageId);
+    _changed();
   }
 
   @override

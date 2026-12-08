@@ -4,19 +4,30 @@ import 'package:provider/provider.dart';
 import '../data/places_service.dart';
 import '../models/date_text.dart';
 import '../models/hike.dart';
+import '../models/place.dart';
 import '../providers/hikes_provider.dart';
 import '../providers/place_search_provider.dart';
 import '../theme/app_theme.dart';
-import '../widgets/cell_service_picker.dart';
-import '../widgets/date_time_fields.dart';
-import '../widgets/difficulty_card.dart';
-import '../widgets/distance_fields.dart';
-import '../widgets/labeled_field.dart';
-import '../widgets/place_search_field.dart';
+import '../widgets/cancel_hike_button.dart';
+import '../widgets/hike_form_fields.dart';
+
+// week 4: opens manage hike for a hike you host, the same form filled in
+Future<void> openManageHike(BuildContext context, Hike hike) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final saved = await Navigator.of(context).push<bool>(
+    MaterialPageRoute(builder: (_) => CreateHikeScreen(editing: hike)),
+  );
+  if (saved == true) {
+    messenger.showSnackBar(const SnackBar(content: Text('Changes saved.')));
+  }
+}
 
 // week 2: create hike form, opens from the plus button on all hikes and my hikes
+// week 4: also manage hike when you pass in the hike you're editing
 class CreateHikeScreen extends StatefulWidget {
-  const CreateHikeScreen({super.key});
+  const CreateHikeScreen({super.key, this.editing});
+
+  final Hike? editing; // null for a brand new hike
 
   @override
   State<CreateHikeScreen> createState() => _CreateHikeScreenState();
@@ -32,20 +43,41 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
   final _timeText = TextEditingController();
   final _miles = TextEditingController();
   final _feet = TextEditingController();
+  // week 4: runs the google places search under the meeting spot box
+  late final PlaceSearchProvider _search;
 
   DateTime? _date;
   TimeOfDay? _time;
   CellService _service = CellService.limited;
   bool _publishing = false; // week 3: true while we look up the place and save
-  // week 4: runs the google places search under the meeting spot box
-  final _search = PlaceSearchProvider(PlacesService());
+
+  bool get _isEditing => widget.editing != null;
 
   // redraws the difficulty pill every time you type in miles or gain
+  // week 4: and fills everything in when managing a hike
   @override
   void initState() {
     super.initState();
     _miles.addListener(() => setState(() {}));
     _feet.addListener(() => setState(() {}));
+    final hike = widget.editing;
+    _search = PlaceSearchProvider(
+      PlacesService(),
+      picked: PlaceDetails.savedOn(hike),
+    );
+    if (hike != null) _fillIn(hike);
+  }
+
+  // week 4: copies the hike into every box for manage hike
+  void _fillIn(Hike hike) {
+    _title.text = hike.title;
+    _place.text = hike.spotName;
+    _plan.text = hike.planText;
+    _miles.text = hike.milesText;
+    _feet.text = '${hike.elevationGainFeet}';
+    _service = hike.cellService;
+    _setDate(hike.dateTime);
+    _setTime(TimeOfDay.fromDateTime(hike.dateTime));
   }
 
   // cleans up all the text boxes when you leave the form
@@ -81,7 +113,7 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
   // week 3: the date picker in date_time_fields hands the day back here
   void _setDate(DateTime picked) {
     setState(() {
-      _date = picked;
+      _date = DateTime(picked.year, picked.month, picked.day);
       _dateText.text = longDate(picked);
     });
   }
@@ -96,23 +128,15 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
     });
   }
 
-  // checks every box, and if it all looks good adds the hike and closes the form
-  // week 3: looks up the town's coordinates first, if that fails the hike still publishes without weather
-  // week 4: saves to firestore, the provider makes you the host and first one going
-  // the place picked from google places brings its name, address and coordinates, a typed spot has none
-  Future<void> _publish() async {
-    if (!_formKey.currentState!.validate()) return;
-    final hikes = context.read<HikesProvider>();
-    final navigator = Navigator.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    setState(() => _publishing = true);
-
+  // week 4: the hike built from every box, the picked place brings its name, address and coordinates
+  Hike _fromForm(HikesProvider hikes) {
     final spot = _search.picked;
     final plan = _plan.text.trim();
-    final hike = Hike(
-      id: '', // firestore picks the id
-      hostId: hikes.userId ?? '',
-      hostName: hikes.userName,
+    final old = widget.editing;
+    return Hike(
+      id: old?.id ?? '', // firestore picks the id for a new hike
+      hostId: old?.hostId ?? hikes.userId ?? '',
+      hostName: old?.hostName ?? hikes.userName,
       title: _title.text.trim(),
       trailName: _title.text.trim(),
       location: _place.text.trim(),
@@ -123,23 +147,35 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
       planText: plan.isEmpty
           ? 'A new hike from the crew. Bring water, layers and good shoes.'
           : plan,
-      participantIds: const [],
-      participantNames: const {},
+      participantIds: old?.participantIds ?? const [],
+      participantNames: old?.participantNames ?? const {},
       placeId: spot?.placeId,
       placeName: spot?.name ?? '',
       formattedAddress: spot?.address ?? '',
       latitude: spot?.latitude,
       longitude: spot?.longitude,
     );
-    final id = await hikes.addHike(hike);
+  }
+
+  // checks every box, and if it all looks good adds the hike and closes the form
+  // week 4: saves to firestore, a new hike makes you the host, manage hike saves your changes
+  Future<void> _publish() async {
+    if (!_formKey.currentState!.validate()) return;
+    final hikes = context.read<HikesProvider>();
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _publishing = true);
+
+    final hike = _fromForm(hikes);
+    final worked = _isEditing
+        ? await hikes.updateHike(hike)
+        : await hikes.addHike(hike) != null;
     if (!mounted) return;
     // week 4: couldn't save, stay on the form so nothing typed is lost
-    if (id == null) {
+    if (!worked) {
       setState(() => _publishing = false);
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Couldn\'t publish. Check your connection.'),
-        ),
+        const SnackBar(content: Text('Couldn\'t save. Check your connection.')),
       );
       return;
     }
@@ -160,7 +196,7 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
           children: [
             // small orange "PLAN AN ADVENTURE" label and the big title
             Text(
-              'PLAN AN ADVENTURE',
+              _isEditing ? 'UPDATE THE PLAN' : 'PLAN AN ADVENTURE',
               style: text.labelLarge?.copyWith(
                 color: AppColors.orange,
                 fontSize: 13,
@@ -168,83 +204,54 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            Text('Create hike', style: text.headlineLarge),
+            Text(
+              _isEditing ? 'Manage hike' : 'Create hike',
+              style: text.headlineLarge,
+            ),
             const SizedBox(height: 24),
 
-            // title and meeting spot, both required
-            LabeledField(
-              label: 'Hike title',
-              controller: _title,
-              validator: (v) => _required(v, 'Give your hike a title'),
-            ),
-            const SizedBox(height: 16),
-            // week 4: the meeting spot is a google places search now
+            // week 4: every box, with the places search ready under the meeting spot
             ChangeNotifierProvider.value(
               value: _search,
-              child: PlaceSearchField(controller: _place),
+              child: HikeFormFields(
+                title: _title,
+                place: _place,
+                plan: _plan,
+                dateText: _dateText,
+                timeText: _timeText,
+                miles: _miles,
+                feet: _feet,
+                date: _date,
+                time: _time,
+                service: _service,
+                onDatePicked: _setDate,
+                onTimePicked: _setTime,
+                onServiceChanged: (picked) => setState(() => _service = picked),
+              ),
             ),
-            const SizedBox(height: 16),
-
-            // date and time boxes, tapping them opens the pickers
-            DateTimeFields(
-              date: _date,
-              time: _time,
-              dateText: _dateText,
-              timeText: _timeText,
-              onDatePicked: _setDate,
-              onTimePicked: _setTime,
-            ),
-            const SizedBox(height: 16),
-
-            // miles and elevation side by side, both have to be numbers
-            DistanceFields(
-              miles: _miles,
-              feet: _feet,
-              milesValid: _parsedMiles != null,
-              feetValid: _parsedFeet != null,
-            ),
-            const SizedBox(height: 20),
-
-            // none, limited or good picker for cell service
-            CellServicePicker(
-              selected: _service,
-              onChanged: (picked) => setState(() => _service = picked),
-            ),
-            const SizedBox(height: 24),
-
-            // week 4: the plan, optional, a friendly default fills in if it's left empty
-            LabeledField(label: 'The plan', controller: _plan, maxLines: 3),
-            const SizedBox(height: 24),
-
-            // lime difficulty card that updates as you type
-            DifficultyCard(miles: _parsedMiles, feet: _parsedFeet),
             const SizedBox(height: 28),
 
             // big green publish button at the bottom of the form
-            // week 3: greyed out with "Publishing..." while we look up the place
+            // week 4: says save changes on manage hike
             FilledButton(
               onPressed: _publishing ? null : _publish,
-              child: Text(_publishing ? 'Publishing...' : 'Publish hike'),
+              child: Text(_buttonText),
             ),
+
+            // week 4: the host can cancel from manage hike
+            if (_isEditing) ...[
+              const SizedBox(height: 12),
+              CancelHikeButton(hike: widget.editing!),
+            ],
           ],
         ),
       ),
     );
   }
 
-  // the miles and feet as real numbers, null if the box is empty or not a number
-  double? get _parsedMiles {
-    final miles = double.tryParse(_miles.text.trim());
-    return miles != null && miles > 0 ? miles : null;
-  }
-
-  int? get _parsedFeet {
-    final feet = int.tryParse(_feet.text.trim());
-    return feet != null && feet >= 0 ? feet : null;
-  }
-
-  // shows the message under a box if it's left empty
-  String? _required(String? value, String message) {
-    return (value == null || value.trim().isEmpty) ? message : null;
+  // the words on the big button
+  String get _buttonText {
+    if (_publishing) return 'Saving...';
+    return _isEditing ? 'Save changes' : 'Publish hike';
   }
 }

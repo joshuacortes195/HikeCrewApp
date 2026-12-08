@@ -26,6 +26,21 @@ Map<String, dynamic> hikeToMap(Hike hike) => {
   'participantNames': hike.participantNames,
 };
 
+// week 4: just the fields the host can change in manage hike, the crew and createdAt stay as they are
+Map<String, dynamic> editableFields(Hike hike) {
+  final all = hikeToMap(hike);
+  for (final key in [
+    'hostId',
+    'hostName',
+    'status',
+    'participantIds',
+    'participantNames',
+  ]) {
+    all.remove(key);
+  }
+  return all;
+}
+
 // builds a hike back from its document, with safe defaults so one bad field can't crash the list
 Hike hikeFromMap(String id, Map<String, dynamic> data) {
   return Hike(
