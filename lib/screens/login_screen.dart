@@ -156,21 +156,24 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     // "New to the crew? Sign up" under the log in button, opens sign up
                     // week 4: wraps to two lines with big system text instead of running off the screen
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          'New to the crew?',
-                          style: text.bodyLarge?.copyWith(
-                            color: AppColors.darkGreen,
+                    // centered, since a wrap on its own sits on the left
+                    Center(
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            'New to the crew?',
+                            style: text.bodyLarge?.copyWith(
+                              color: AppColors.darkGreen,
+                            ),
                           ),
-                        ),
-                        TextButton(
-                          onPressed: _openSignUp,
-                          child: const Text('Sign up'),
-                        ),
-                      ],
+                          TextButton(
+                            onPressed: _openSignUp,
+                            child: const Text('Sign up'),
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 16),
                     // small terms line at the very bottom of the login screen
