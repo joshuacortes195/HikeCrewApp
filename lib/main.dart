@@ -16,6 +16,8 @@ import 'providers/near_me_provider.dart';
 import 'providers/weather_provider.dart';
 import 'screens/auth_gate.dart';
 import 'theme/app_theme.dart';
+import 'providers/photo_provider.dart';
+import 'data/places_service.dart';
 
 // starts the app, loads the hikes in the background and sets up your profile
 // week 3: everything now comes from the database on the phone, and the saved session is checked first
@@ -54,6 +56,8 @@ Future<void> main() async {
           create: (_) => NearMeProvider(LocationService()),
         ),
         // week 4: the weather cards, open-meteo plus nws alerts
+        // week 4: google places photos for the hike cards
+        ChangeNotifierProvider(create: (_) => PhotoProvider(PlacesService())),
         ChangeNotifierProvider(
           create: (_) => WeatherProvider(WeatherRepository()),
         ),

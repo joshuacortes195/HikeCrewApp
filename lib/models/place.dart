@@ -90,6 +90,31 @@ class PlaceDetails {
   }
 }
 
+// week 4: a place's photo, ready to show, with the photographer's name google asks us to show with it
+class PlacePhoto {
+  const PlacePhoto({required this.url, required this.credit});
+
+  final String url;
+  final String credit; // like Mark Yen, can be empty
+
+  // the first photo's name and who took it, from a details answer that asked for photos
+  // null when the place has no photos
+  static ({String name, String credit})? firstFromJson(
+    Map<String, dynamic> json,
+  ) {
+    final photos = json['photos'] as List? ?? [];
+    if (photos.isEmpty) return null;
+    final first = photos.first as Map;
+    final authors = first['authorAttributions'] as List? ?? [];
+    return (
+      name: first['name'] as String? ?? '',
+      credit: authors.isEmpty
+          ? ''
+          : (authors.first as Map)['displayName'] as String? ?? '',
+    );
+  }
+}
+
 // a fresh random session token in the uuid v4 style google asks for
 // one token covers all the typing plus the final pick, so google bills it as one search
 String newSessionToken([Random? random]) {

@@ -51,6 +51,7 @@ class Hike {
     required this.participantIds,
     required this.participantNames,
     this.placeId,
+    this.trailPlaceId,
     this.placeName = '',
     this.formattedAddress = '',
     this.latitude,
@@ -77,6 +78,8 @@ class Hike {
   final Map<String, String> participantNames;
   // week 4: filled in when a place gets picked from the search, empty for a typed location
   final String? placeId;
+  // week 4: the google place id of the trail that was picked, its photo shows on the cards
+  final String? trailPlaceId;
   final String placeName;
   final String formattedAddress;
   // week 3: where the trail is, null if we couldn't find it so the weather card is skipped
@@ -113,7 +116,10 @@ class Hike {
       ? 'Meet at $spotName'
       : '$trailName · $spotName';
 
-  // week 4: same photo every time for the same hike
+  // week 4: which place's photo to show, the trail's if we have it, otherwise the meeting spot's
+  String? get photoPlaceId => trailPlaceId ?? placeId;
+
+  // week 4: same stock photo every time for the same hike, used when there's no place photo
   String get photoPath => _photos[id.codeUnits.fold(0, (a, b) => a + b) % 2];
 
   // miles for the cards and details stats, shows 4.6 as 4.6 and 5.0 as 5
@@ -151,6 +157,7 @@ class Hike {
       participantIds: participantIds ?? this.participantIds,
       participantNames: participantNames ?? this.participantNames,
       placeId: placeId,
+      trailPlaceId: trailPlaceId,
       placeName: placeName,
       formattedAddress: formattedAddress,
       latitude: latitude,

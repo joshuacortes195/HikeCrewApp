@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/hike.dart';
 import '../theme/app_theme.dart';
+import 'hike_photo.dart';
 
 // week 2: the small card under "You are hosting" on my hikes, with a manage hike link
 // week 4: the manage link opens manage hike now, tapping the rest of the card still opens details
@@ -36,15 +37,13 @@ class HostingCard extends StatelessWidget {
           child: Row(
             children: [
               // little square photo on the left
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.asset(
-                  hike.photoPath,
-                  width: 76,
-                  height: 76,
-                  fit: BoxFit.cover,
-                  excludeFromSemantics: true,
-                ),
+              // week 4: the trail's real photo, too small for the photographer's name
+              HikePhoto(
+                hike: hike,
+                height: 76,
+                width: 76,
+                radius: 12,
+                showCredit: false,
               ),
               const SizedBox(width: 14),
 

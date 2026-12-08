@@ -14,6 +14,7 @@ import '../widgets/details_tab.dart';
 import '../widgets/gear_tab.dart';
 import '../widgets/join_hike_button.dart';
 import '../widgets/pill_label.dart';
+import '../widgets/hike_photo.dart';
 
 // runs when you tap a hike card, view hike or manage hike, opens the hike details screen
 void openHikeDetails(BuildContext context, Hike hike) {
@@ -108,13 +109,8 @@ class _HikeDetailsScreenState extends State<HikeDetailsScreen>
           // week 4: and a cancelled pill next to it if the host cancelled
           Stack(
             children: [
-              Image.asset(
-                hike.photoPath,
-                height: 250,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                excludeFromSemantics: true,
-              ),
+              // week 4: the trail's real photo when places has one
+              HikePhoto(hike: hike, height: 250),
               Positioned(
                 left: 20,
                 bottom: 16,

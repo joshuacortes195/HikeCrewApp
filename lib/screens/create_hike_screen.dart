@@ -159,11 +159,21 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
       participantIds: old?.participantIds ?? const [],
       participantNames: old?.participantNames ?? const {},
       placeId: spot?.placeId,
+      trailPlaceId: _trailId(old),
       placeName: spot?.name ?? '',
       formattedAddress: spot?.address ?? '',
       latitude: spot?.latitude,
       longitude: spot?.longitude,
     );
+  }
+
+  // week 4: the picked trail's place id, or the saved one if manage hike didn't change the trail
+  String? _trailId(Hike? old) {
+    final picked = _trailPlan.trail.picked;
+    if (picked != null) return picked.placeId;
+    return old != null && _trail.text.trim() == old.title
+        ? old.trailPlaceId
+        : null;
   }
 
   // checks every box, and if it all looks good adds the hike and closes the form

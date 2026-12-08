@@ -16,6 +16,7 @@ Hike testHike({
   DateTime? when,
   HikeStatus status = HikeStatus.active,
   String? placeId,
+  String? trailPlaceId,
   double? lat,
   double? lng,
 }) {
@@ -37,6 +38,7 @@ Hike testHike({
     participantNames: {for (final id in crew) id: id},
     status: status,
     placeId: placeId,
+    trailPlaceId: trailPlaceId,
     latitude: lat,
     longitude: lng,
   );

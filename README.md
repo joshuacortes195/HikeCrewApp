@@ -98,6 +98,7 @@ The app went from one phone to everyone.
   - Picking a place gets only its id, name, address and coordinates, which keeps it in the cheapest tier
   - If Places is down or there's no key, you can still type a plain spot. The form says weather and maps won't be available for it
   - View meeting spot opens the phone's maps app at the place
+  - Hike photos are real Google Places photos of the trail (or of the meeting spot for hikes saved before trails had ids), with the photographer's name on the photo like Google asks. Photo links expire, so only the place id is saved and the photo is looked up once each time the app opens. With no key or no photo, the stock photos show instead
 - **Weather from two APIs**
   - Open-Meteo still gives the forecast numbers
   - The US National Weather Service (api.weather.gov) gives real active alerts for the trailhead, shown with the event and severity. Tap one to read the headline
@@ -147,6 +148,7 @@ hikes/{hikeId}
   hostId, hostName, title, trailName,
   location                      (what was typed in the meeting spot box)
   placeId, placeName, formattedAddress, latitude, longitude   (from Google Places, empty for a typed spot)
+  trailPlaceId                  (the picked trail's Google place id, used for its photo)
   dateTime, miles, elevationGainFeet, cellService, planText,
   status                        ("active" or "cancelled")
   participantIds                (list of uids, the host is first)
@@ -252,6 +254,7 @@ The tests don't need internet or Firebase. They cover:
 - The difficulty rule, the search filter and the Saved chip
 - Turning a hike into a Firestore document and back
 - Google Places autocomplete, details and nearby search parsing, the session token and the maps link
+- Place photos: reading the photo and its credit, the trail photo winning over the meeting spot's, one lookup per place, and falling back to the stock photo
 - Picking a trail: closest parking becomes the meeting spot, the round trip miles, the climb math (with real bumpy Mt Rubidoux height data), and what happens with no parking or no walking route
 - Open-Meteo and NWS parsing, the GO, CHECK and ALERT rules, and the weather repository with a fake internet (alerts, the NWS backup forecast, and spots outside the US)
 - Near me distance sorting and the share text

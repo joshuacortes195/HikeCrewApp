@@ -10,6 +10,7 @@ import 'add_gear_dialog.dart';
 import 'gear_row.dart';
 import 'lime_card.dart';
 import 'retry_message.dart';
+import 'hike_photo.dart';
 
 // week 2: the gear tab on the hike details screen, the packed count and the shared checklist
 // week 4: the checklist comes live from firestore through the gear provider
@@ -48,16 +49,8 @@ class GearTab extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // thin photo strip at the top of the gear tab
-        ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: Image.asset(
-            hike.photoPath,
-            height: 110,
-            width: double.infinity,
-            fit: BoxFit.cover,
-            excludeFromSemantics: true,
-          ),
-        ),
+        // week 4: the trail's real photo when places has one
+        HikePhoto(hike: hike, height: 110, radius: 16),
         const SizedBox(height: 20),
         Text(
           'A little teamwork. A better day outside.',

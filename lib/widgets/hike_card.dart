@@ -6,6 +6,7 @@ import '../models/hike.dart';
 import '../providers/hikes_provider.dart';
 import '../theme/app_theme.dart';
 import 'pill_label.dart';
+import 'hike_photo.dart';
 
 // one hike card on all hikes and my hikes, tap it to open the details screen
 class HikeCard extends StatelessWidget {
@@ -109,16 +110,8 @@ class HikeCard extends StatelessWidget {
 
     return Stack(
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: Image.asset(
-            hike.photoPath,
-            height: 210,
-            width: double.infinity,
-            fit: BoxFit.cover,
-            excludeFromSemantics: true,
-          ),
-        ),
+        // week 4: the trail's real photo when places has one
+        HikePhoto(hike: hike, height: 210, radius: 16),
         // difficulty pill top left, with the joined pill next to it on my hikes
         Positioned(
           top: 14,

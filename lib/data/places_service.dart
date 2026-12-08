@@ -59,6 +59,36 @@ class PlacesService {
     return PlaceDetails.fromJson(jsonDecode(response.body));
   }
 
+  // week 4: the place's first photo, null if it has none
+  // photo names expire so we can't save them, we ask again each time the app opens
+  // asking for just photos keeps the details call in google's free ids only tier
+  Future<PlacePhoto?> photo(String placeId) async {
+    final details = await _client
+        .get(
+          Uri.https('places.googleapis.com', '/v1/places/$placeId'),
+          headers: {'X-Goog-Api-Key': _key, 'X-Goog-FieldMask': 'photos'},
+        )
+        .timeout(_timeout);
+    if (details.statusCode != 200) throw Exception('place photos failed');
+    final first = PlacePhoto.firstFromJson(jsonDecode(details.body));
+    if (first == null) return null;
+
+    // asks for a link to the image itself, skipping the redirect keeps our key out of the image url
+    final media = await _client
+        .get(
+          Uri.https('places.googleapis.com', '/v1/${first.name}/media', {
+            'maxWidthPx': '1200',
+            'skipHttpRedirect': 'true',
+          }),
+          headers: {'X-Goog-Api-Key': _key},
+        )
+        .timeout(_timeout);
+    if (media.statusCode != 200) throw Exception('photo link failed');
+    final url = (jsonDecode(media.body) as Map)['photoUri'] as String?;
+    if (url == null) return null;
+    return PlacePhoto(url: url, credit: first.credit);
+  }
+
   // finds the parking lots closest to a trail, nearest first, for the meeting spot
   // same four fields as details so it stays cheap
   Future<List<PlaceDetails>> nearbyParking(double lat, double lng) async {
