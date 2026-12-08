@@ -72,7 +72,7 @@ class HikeCard extends StatelessWidget {
               children: [
                 const Icon(Icons.near_me, size: 16, color: AppColors.orange),
                 const SizedBox(width: 4),
-                Text(distance!, style: text.bodyMedium),
+                Flexible(child: Text(distance!, style: text.bodyMedium)),
               ],
             ),
           ],
@@ -115,6 +115,7 @@ class HikeCard extends StatelessWidget {
             height: 210,
             width: double.infinity,
             fit: BoxFit.cover,
+            excludeFromSemantics: true,
           ),
         ),
         // difficulty pill top left, with the joined pill next to it on my hikes

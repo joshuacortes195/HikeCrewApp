@@ -155,8 +155,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 12),
 
                     // "New to the crew? Sign up" under the log in button, opens sign up
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    // week 4: wraps to two lines with big system text instead of running off the screen
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           'New to the crew?',

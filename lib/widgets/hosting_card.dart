@@ -43,6 +43,7 @@ class HostingCard extends StatelessWidget {
                   width: 76,
                   height: 76,
                   fit: BoxFit.cover,
+                  excludeFromSemantics: true,
                 ),
               ),
               const SizedBox(width: 14),

@@ -8,6 +8,7 @@ import '../widgets/create_hike_button.dart';
 import '../widgets/hike_card.dart';
 import '../widgets/hosting_card.dart';
 import '../widgets/lime_card.dart';
+import '../widgets/retry_message.dart';
 import '../widgets/screen_header.dart';
 import 'create_hike_screen.dart';
 import 'hike_details_screen.dart';
@@ -69,7 +70,15 @@ class _MyHikesScreenState extends State<MyHikesScreen> {
           const SizedBox(height: 28),
 
           // week 2: the lists themselves, past hikes or the going and hosting sections
-          if (_showPast)
+          // week 4: a spinner or retry message first, so the empty messages don't flash while loading
+          if (provider.isLoading)
+            const Center(child: CircularProgressIndicator())
+          else if (provider.loadFailed)
+            RetryMessage(
+              message: 'We couldn\'t load your hikes. Check your connection.',
+              onRetry: provider.retry,
+            )
+          else if (_showPast)
             ..._goingList(
               provider.pastHikes,
               'No past hikes yet. Your first one is coming up.',

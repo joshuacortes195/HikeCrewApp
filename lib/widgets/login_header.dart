@@ -19,6 +19,7 @@ class LoginHeader extends StatelessWidget {
           height: height,
           width: double.infinity,
           fit: BoxFit.cover,
+          excludeFromSemantics: true,
         ),
         Positioned(
           top: 16,

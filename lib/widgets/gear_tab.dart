@@ -55,6 +55,7 @@ class GearTab extends StatelessWidget {
             height: 110,
             width: double.infinity,
             fit: BoxFit.cover,
+            excludeFromSemantics: true,
           ),
         ),
         const SizedBox(height: 20),

@@ -113,6 +113,7 @@ class _HikeDetailsScreenState extends State<HikeDetailsScreen>
                 height: 250,
                 width: double.infinity,
                 fit: BoxFit.cover,
+                excludeFromSemantics: true,
               ),
               Positioned(
                 left: 20,
