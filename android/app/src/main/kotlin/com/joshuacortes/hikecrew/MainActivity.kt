@@ -1,4 +1,4 @@
-package com.example.hikecrewapp
+package com.joshuacortes.hikecrew
 
 import io.flutter.embedding.android.FlutterActivity
 

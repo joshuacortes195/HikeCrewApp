@@ -1,0 +1,24 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "hikecrewapp-a87cd",
+          "appId": "1:404915508542:android:f6240ab5d3190a96d7c86f",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "hikecrewapp-a87cd",
+          "configurations": {
+            "android": "1:404915508542:android:f6240ab5d3190a96d7c86f"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

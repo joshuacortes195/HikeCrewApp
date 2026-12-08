@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "404915508542",
+    "project_id": "hikecrewapp-a87cd",
+    "storage_bucket": "hikecrewapp-a87cd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:404915508542:android:f6240ab5d3190a96d7c86f",
+        "android_client_info": {
+          "package_name": "com.joshuacortes.hikecrew"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyByLler4mrtrUKyXIwCOMPgsjZiyE4Wv0k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
