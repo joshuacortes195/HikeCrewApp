@@ -5,10 +5,12 @@ import 'package:provider/provider.dart';
 import 'data/auth_service.dart';
 import 'data/firestore_hike_repository.dart';
 import 'data/user_repository.dart';
+import 'data/weather_repository.dart';
 import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
 import 'providers/gear_provider.dart';
 import 'providers/hikes_provider.dart';
+import 'providers/weather_provider.dart';
 import 'screens/auth_gate.dart';
 import 'theme/app_theme.dart';
 
@@ -38,6 +40,10 @@ Future<void> main() async {
           update: (_, auth, hikes, gear) => gear!
             ..setUser(auth.user)
             ..listenToAll(hikes.myHikeIds),
+        ),
+        // week 4: the weather cards, open-meteo plus nws alerts
+        ChangeNotifierProvider(
+          create: (_) => WeatherProvider(WeatherRepository()),
         ),
       ],
       child: const HikeCrewApp(),

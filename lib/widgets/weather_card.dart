@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../data/weather_service.dart';
+import '../data/weather_repository.dart';
 import '../models/forecast.dart';
 import '../models/hike.dart';
+import '../providers/weather_provider.dart';
 import '../theme/app_theme.dart';
 import 'pill_label.dart';
+import 'weather_alerts.dart';
 
 // week 3: the weather card on the hike details tab, the real forecast for the hike day from open-meteo
+// week 4: plus real alerts from the national weather service, and nws as a backup forecast
 class WeatherCard extends StatefulWidget {
   const WeatherCard({super.key, required this.hike});
 
@@ -17,14 +21,18 @@ class WeatherCard extends StatefulWidget {
 }
 
 class _WeatherCardState extends State<WeatherCard> {
-  // null when we don't ask, like hikes too far out
-  Future<DayForecast>? _forecast;
-
-  // asks for the forecast once when the card shows up
+  // asks for the weather once when the card shows up
   @override
   void initState() {
     super.initState();
-    if (_canForecast) _forecast = _load();
+    _loadIfNeeded();
+  }
+
+  // week 4: asks again if the host moved the spot or the date
+  @override
+  void didUpdateWidget(WeatherCard old) {
+    super.didUpdateWidget(old);
+    _loadIfNeeded();
   }
 
   // true if we know where the hike is and it's within the forecast window
@@ -32,18 +40,9 @@ class _WeatherCardState extends State<WeatherCard> {
       widget.hike.hasCoordinates &&
       inForecastRange(widget.hike.dateTime, DateTime.now());
 
-  // the actual request
-  Future<DayForecast> _load() => WeatherService().fetchForecast(
-    widget.hike.latitude!,
-    widget.hike.longitude!,
-    widget.hike.dateTime,
-  );
-
-  // runs when you tap try again
-  void _retry() {
-    setState(() {
-      _forecast = _load();
-    });
+  // week 4: the provider loads it, nothing happens if it already has it
+  void _loadIfNeeded() {
+    if (_canForecast) context.read<WeatherProvider>().load(widget.hike);
   }
 
   @override
@@ -92,45 +91,43 @@ class _WeatherCardState extends State<WeatherCard> {
   // the middle of the card, too far out, loading, failed or the forecast
   Widget _body(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    if (_forecast == null) {
+    if (!_canForecast) {
       return Text(
         'Forecast available closer to the hike',
         style: text.bodyLarge,
       );
     }
-    return FutureBuilder<DayForecast>(
-      future: _forecast,
-      builder: (context, snapshot) {
-        // small spinner while the request is out
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const SizedBox(
-            height: 44,
-            child: Center(child: CircularProgressIndicator(strokeWidth: 3)),
-          );
-        }
-        // request failed, message and a try again button
-        if (snapshot.hasError || !snapshot.hasData) {
-          return Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Could not load the forecast',
-                  style: text.bodyLarge,
-                ),
-              ),
-              OutlinedButton(onPressed: _retry, child: const Text('Try again')),
-            ],
-          );
-        }
-        return _forecastView(context, snapshot.data!);
-      },
-    );
+    final weather = context.watch<WeatherProvider>();
+    final entry = weather.entryFor(widget.hike);
+    // small spinner while the request is out
+    if (entry == null || entry.isLoading) {
+      return const SizedBox(
+        height: 44,
+        child: Center(child: CircularProgressIndicator(strokeWidth: 3)),
+      );
+    }
+    // request failed, message and a try again button
+    if (entry.failed) {
+      return Row(
+        children: [
+          Expanded(
+            child: Text('Could not load the forecast', style: text.bodyLarge),
+          ),
+          OutlinedButton(
+            onPressed: () => weather.load(widget.hike, force: true),
+            child: const Text('Try again'),
+          ),
+        ],
+      );
+    }
+    return _reportView(context, entry.report!);
   }
 
-  // the temperature, condition, day line and the go or check pill
-  Widget _forecastView(BuildContext context, DayForecast day) {
+  // the temperature, condition, detail line, the status pill and any alerts
+  Widget _reportView(BuildContext context, WeatherReport report) {
     final text = Theme.of(context).textTheme;
-    final check = day.check;
+    final conditions = report.conditions;
+    final status = report.status;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,28 +137,43 @@ class _WeatherCardState extends State<WeatherCard> {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              '${day.highF.round()}°F',
+              '${conditions.tempF.round()}°F',
               style: text.headlineMedium?.copyWith(color: AppColors.darkGreen),
             ),
             const SizedBox(width: 12),
-            Expanded(child: Text(day.condition, style: text.titleMedium)),
+            Expanded(child: Text(conditions.summary, style: text.titleMedium)),
           ],
         ),
         const SizedBox(height: 6),
-        Text(day.dayLine, style: text.bodyMedium),
+        Text(conditions.detailLine, style: text.bodyMedium),
         const SizedBox(height: 14),
-        // go is lime, check is orange so it stands out
+        // go is lime, check and alert are orange so they stand out
         Row(
           children: [
             PillLabel(
-              text: check.label,
-              color: check.isGo ? AppColors.lime : AppColors.orange,
-              textColor: check.isGo ? AppColors.darkGreen : AppColors.white,
+              text: status.label,
+              color: status.isGo ? AppColors.lime : AppColors.orange,
+              textColor: status.isGo ? AppColors.darkGreen : AppColors.white,
             ),
             const SizedBox(width: 10),
-            Expanded(child: Text(check.reason, style: text.titleMedium)),
+            Expanded(child: Text(status.reason, style: text.titleMedium)),
           ],
         ),
+        // week 4: every active alert, tap to read more
+        if (report.alerts != null && report.alerts!.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          WeatherAlerts(alerts: report.alerts!),
+        ],
+        // week 4: we couldn't check alerts, so we say so instead of guessing
+        if (!status.alertsKnown) ...[
+          const SizedBox(height: 10),
+          Text(
+            'Alert data is not available for this spot.',
+            style: text.bodySmall,
+          ),
+        ],
+        const SizedBox(height: 6),
+        Text('Forecast from ${conditions.source}', style: text.bodySmall),
       ],
     );
   }
