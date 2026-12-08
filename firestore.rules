@@ -1,0 +1,159 @@
+rules_version = '2';
+
+// week 4: who can read and write what in firestore, checked by google's servers so the app can't skip them
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // true for anyone logged in
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // the signed in person's uid
+    function me() {
+      return request.auth.uid;
+    }
+
+    // profiles, anyone signed in can read them, you can only make or change your own
+    match /users/{userId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && me() == userId
+        && request.resource.data.displayName is string
+        && request.resource.data.bio is string;
+      allow delete: if false;
+
+      // bookmarks, only you can see or change yours
+      match /saved/{hikeId} {
+        allow read, write: if signedIn() && me() == userId;
+      }
+    }
+
+    match /hikes/{hikeId} {
+      // the hike as it is now, and as it would be after this write
+      function before() {
+        return resource.data;
+      }
+      function after() {
+        return request.resource.data;
+      }
+      // which top level fields this write changes
+      function changed() {
+        return after().diff(before()).affectedKeys();
+      }
+      // which people in participantNames this write changes
+      function namesChanged() {
+        return after().participantNames.diff(before().participantNames).affectedKeys();
+      }
+      // the hike document, used by the gear and chat rules
+      function hike() {
+        return get(/databases/$(database)/documents/hikes/$(hikeId)).data;
+      }
+      // true for the host and everyone who joined
+      function inCrew() {
+        return me() in hike().participantIds || me() == hike().hostId;
+      }
+      function isHost() {
+        return hike().hostId == me();
+      }
+
+      // the host can edit the hike or cancel it, but can't change who's going or hand it to someone else
+      function hostEdit() {
+        return before().hostId == me()
+          && !changed().hasAny(['hostId', 'participantIds', 'createdAt'])
+          && namesChanged().hasOnly([me()])
+          && after().status in ['active', 'cancelled'];
+      }
+
+      // anyone can join or leave, but only by adding or removing their own uid and their own name
+      function crewChange() {
+        let idsBefore = before().participantIds.toSet();
+        let idsAfter = after().participantIds.toSet();
+        let added = idsAfter.difference(idsBefore);
+        let removed = idsBefore.difference(idsAfter);
+        return changed().hasOnly(['participantIds', 'participantNames'])
+          && added.union(removed).hasOnly([me()])
+          && namesChanged().hasOnly([me()])
+          && (me() in idsAfter) == (me() in after().participantNames)
+          // no joining a cancelled hike
+          && (added.size() == 0 || before().status == 'active')
+          // the host can't leave their own hike
+          && !(me() == before().hostId && removed.size() > 0);
+      }
+
+      allow read: if signedIn();
+
+      // a new hike has to be yours, with you as the only one going
+      allow create: if signedIn()
+        && after().hostId == me()
+        && after().participantIds == [me()]
+        && after().participantNames.keys().hasOnly([me()])
+        && after().status == 'active'
+        && after().title is string
+        && after().dateTime is timestamp;
+
+      allow update: if signedIn() && (hostEdit() || crewChange());
+
+      // hikes get cancelled, never deleted
+      allow delete: if false;
+
+      // the shared checklist
+      match /gear/{gearId} {
+        // which fields this write changes
+        function gearChanged() {
+          return request.resource.data.diff(resource.data).affectedKeys();
+        }
+        // claim an item nobody has yet
+        function claim() {
+          return inCrew()
+            && resource.data.claimedById == null
+            && request.resource.data.claimedById == me()
+            && gearChanged().hasOnly(['claimedById', 'claimedByName']);
+        }
+        // hand back your own item
+        function unclaim() {
+          return resource.data.claimedById == me()
+            && request.resource.data.claimedById == null
+            && request.resource.data.packed == false
+            && gearChanged().hasOnly(['claimedById', 'claimedByName', 'packed']);
+        }
+        // only the person bringing it can check it off
+        function pack() {
+          return resource.data.claimedById == me()
+            && gearChanged().hasOnly(['packed']);
+        }
+
+        allow read: if signedIn();
+        // the crew can add unclaimed items
+        allow create: if signedIn() && inCrew()
+          && request.resource.data.addedById == me()
+          && request.resource.data.claimedById == null
+          && request.resource.data.packed == false
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 60;
+        allow update: if signedIn() && (claim() || unclaim() || pack());
+        // the host can remove anything, others only an unclaimed item they added
+        allow delete: if signedIn()
+          && (isHost()
+            || (resource.data.addedById == me() && resource.data.claimedById == null));
+      }
+
+      // the crew chat
+      match /messages/{messageId} {
+        allow read: if signedIn();
+        // the crew can post as themselves, stamped with the server's time
+        allow create: if signedIn() && inCrew()
+          && request.resource.data.authorId == me()
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000
+          && request.resource.data.createdAt == request.time;
+        // messages can't be edited
+        allow update: if false;
+        // the author or the host can delete one
+        allow delete: if signedIn()
+          && (resource.data.authorId == me() || isHost());
+      }
+    }
+  }
+}
