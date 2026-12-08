@@ -1,0 +1,13 @@
+{
+  // run button setup for vs code, passes env.json so place search gets the places key
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "HikeCrew",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "toolArgs": ["--dart-define-from-file=env.json"]
+    }
+  ]
+}
