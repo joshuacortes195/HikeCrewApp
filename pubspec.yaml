@@ -38,8 +38,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-
-  # trail photos used on the cards and headers
-  assets:
-    - assets/images/rock.jpg
-    - assets/images/forest.jpg

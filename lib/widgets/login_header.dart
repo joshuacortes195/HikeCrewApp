@@ -3,23 +3,22 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_theme.dart';
 
-// rock photo at the top of the login screen with the hike crew logo pill in the corner
+// dark green header at the top of the login screen with the hike crew logo pill in the corner
 // week 3: moved out of the login screen so sign up can use it too
+// week 4: a plain color now instead of the rock photo
 class LoginHeader extends StatelessWidget {
   const LoginHeader({super.key, this.height = 270});
 
-  final double height; // sign up uses a shorter photo
+  final double height; // sign up uses a shorter header
 
   @override
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        Image.asset(
-          'assets/images/rock.jpg',
+        Container(
           height: height,
           width: double.infinity,
-          fit: BoxFit.cover,
-          excludeFromSemantics: true,
+          color: AppColors.darkGreen,
         ),
         Positioned(
           top: 16,

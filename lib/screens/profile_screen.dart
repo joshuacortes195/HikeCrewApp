@@ -31,15 +31,14 @@ class ProfileScreen extends StatelessWidget {
     return SafeArea(
       child: ListView(
         children: [
-          // week 2: banner photo with the "your place in the crew" pill in the corner
+          // week 2: banner with the "your place in the crew" pill in the corner
+          // week 4: a plain dark green block now instead of the forest photo
           Stack(
             children: [
-              Image.asset(
-                'assets/images/forest.jpg',
+              Container(
                 height: 180,
                 width: double.infinity,
-                fit: BoxFit.cover,
-                excludeFromSemantics: true,
+                color: AppColors.darkGreen,
               ),
               const Positioned(
                 left: 20,
