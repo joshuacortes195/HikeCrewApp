@@ -53,9 +53,10 @@ class HikeCard extends StatelessWidget {
           const SizedBox(height: 6),
 
           // hike title, trail and city, and the miles, gain and service line
+          // week 4: the second line says where the crew meets
           Text(hike.title, style: text.titleLarge),
           const SizedBox(height: 4),
-          Text('${hike.trailName} · ${hike.spotName}', style: text.bodyMedium),
+          Text(hike.meetLine, style: text.bodyMedium),
           const SizedBox(height: 8),
           Text(
             hike.statsLine,

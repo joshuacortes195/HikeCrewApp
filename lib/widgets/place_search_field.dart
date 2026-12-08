@@ -1,44 +1,66 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
 import '../providers/place_search_provider.dart';
 import '../theme/app_theme.dart';
 import 'labeled_field.dart';
 
-// week 4: the meeting spot box on create hike and manage hike
-// it searches google places as you type and shows the matches in a list under the box
+// week 4: a google places search box on create hike and manage hike, used for the trail and the meeting spot
+// it searches as you type and shows the matches in a list under the box
 class PlaceSearchField extends StatelessWidget {
-  const PlaceSearchField({super.key, required this.controller});
+  const PlaceSearchField({
+    super.key,
+    required this.search,
+    required this.controller,
+    required this.label,
+    required this.emptyMessage,
+    this.hint,
+    this.icon = Icons.place_outlined,
+    this.onPicked,
+  });
 
+  final PlaceSearchProvider search;
   final TextEditingController controller;
+  final String label;
+  final String emptyMessage; // shown when the box is left empty
+  final String? hint;
+  final IconData icon;
+  final VoidCallback? onPicked; // runs after a place is picked
 
   // puts the picked place's name in the box
   Future<void> _pick(BuildContext context, int index) async {
-    final search = context.read<PlaceSearchProvider>();
     FocusScope.of(context).unfocus();
     final name = await search.pick(search.suggestions[index]);
-    if (name != null) controller.text = name;
+    if (name == null) return;
+    controller.text = name;
+    onPicked?.call();
   }
 
   @override
   Widget build(BuildContext context) {
-    final search = context.watch<PlaceSearchProvider>();
+    // redraws whenever the search has new matches or a pick
+    return ListenableBuilder(
+      listenable: search,
+      builder: (context, _) => _box(context),
+    );
+  }
+
+  Widget _box(BuildContext context) {
     final text = Theme.of(context).textTheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const FieldLabel('Meeting spot'),
+        FieldLabel(label),
         const SizedBox(height: 8),
         // the box itself, every keystroke goes to the search
         TextFormField(
           controller: controller,
           onChanged: search.onTyped,
-          validator: (v) => (v == null || v.trim().isEmpty)
-              ? 'Add where the crew should meet'
-              : null,
+          validator: (v) =>
+              (v == null || v.trim().isEmpty) ? emptyMessage : null,
           decoration: InputDecoration(
-            prefixIcon: const Icon(Icons.place_outlined),
+            hintText: hint,
+            prefixIcon: Icon(icon),
             // small spinner on the right while places is answering
             suffixIcon: search.searching
                 ? const Padding(
@@ -102,8 +124,8 @@ class PlaceSearchField extends StatelessWidget {
         if (search.unavailable) ...[
           const SizedBox(height: 6),
           Text(
-            'Place search isn\'t available right now. You can still type a spot, '
-            'but weather and maps won\'t be available for it.',
+            'Place search isn\'t available right now. You can still type it in, '
+            'but weather and maps won\'t work for it.',
             style: text.bodySmall,
           ),
         ],

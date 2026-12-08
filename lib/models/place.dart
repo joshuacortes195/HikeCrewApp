@@ -55,6 +55,14 @@ class PlaceDetails {
   final double latitude;
   final double longitude;
 
+  // reads every place in a nearby search answer, an empty answer means nothing close by
+  static List<PlaceDetails> listFromJson(Map<String, dynamic> json) {
+    final places = json['places'] as List? ?? [];
+    return [
+      for (final p in places) PlaceDetails.fromJson(p as Map<String, dynamic>),
+    ];
+  }
+
   // the place already saved on a hike, so manage hike starts with it picked, null for a typed spot
   static PlaceDetails? savedOn(Hike? hike) {
     if (hike == null || !hike.hasCoordinates || hike.placeName.isEmpty) {

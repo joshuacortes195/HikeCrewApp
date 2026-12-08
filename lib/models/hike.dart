@@ -108,6 +108,11 @@ class Hike {
   // week 4: the meeting spot name, the picked place or whatever was typed
   String get spotName => placeName.isNotEmpty ? placeName : location;
 
+  // week 4: the line under the card title, the trail is the title now so it just says where to meet
+  String get meetLine => trailName.isEmpty || trailName == title
+      ? 'Meet at $spotName'
+      : '$trailName · $spotName';
+
   // week 4: same photo every time for the same hike
   String get photoPath => _photos[id.codeUnits.fold(0, (a, b) => a + b) % 2];
 

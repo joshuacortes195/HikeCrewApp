@@ -89,8 +89,11 @@ The app went from one phone to everyone.
   - The app starts empty. All hikes and My hikes have friendly empty states that point you to Create hike
   - Spinners while loading, and a Try again message if something can't load. Firestore's offline copy stays on
   - Security rules in `firestore.rules` (below)
-- **Google Places** for the meeting spot
-  - The location box on Create hike and Manage hike searches as you type (about 300 ms after you stop) and shows matches under the box
+- **Google Places** for the trail and the meeting spot
+  - There's no separate title anymore. You pick the trail or peak (like Mt Rubidoux) and that's the hike's name
+  - Both boxes on Create hike and Manage hike search as you type (about 300 ms after you stop) and show matches under the box
+  - Picking a trail looks up the 3 closest parking lots with a Places nearby search, makes the nearest one the meeting spot, and shows the others as chips you can tap
+  - Then it fills in the miles and climb for you: walking directions from the meeting spot to the trail come from OpenStreetMap's free routing server, the heights along the way come from Open-Meteo, and the app doubles the walk for a round trip and adds up the climbs. The height data is coarse, so it's smoothed and wiggles under 10 m are ignored. For Mt Rubidoux it gives 2.8 mi and 486 ft. A note under the boxes says the numbers were filled in, and the host can change them
   - One session token covers the typing and the pick, so Google bills it as one search
   - Picking a place gets only its id, name, address and coordinates, which keeps it in the cheapest tier
   - If Places is down or there's no key, you can still type a plain spot. The form says weather and maps won't be available for it
@@ -215,7 +218,7 @@ firebase deploy --only firestore:rules
 
 `env.json` is in `.gitignore`, so the key never goes in the repo. The app reads it when it's built, not from a file on the phone.
 
-Open-Meteo and the National Weather Service don't need keys.
+Open-Meteo, the National Weather Service and the OpenStreetMap routing server don't need keys.
 
 ## How to run it
 
@@ -248,7 +251,8 @@ The tests don't need internet or Firebase. They cover:
 - The crew chat
 - The difficulty rule, the search filter and the Saved chip
 - Turning a hike into a Firestore document and back
-- Google Places autocomplete and details parsing, the session token and the maps link
+- Google Places autocomplete, details and nearby search parsing, the session token and the maps link
+- Picking a trail: closest parking becomes the meeting spot, the round trip miles, the climb math (with real bumpy Mt Rubidoux height data), and what happens with no parking or no walking route
 - Open-Meteo and NWS parsing, the GO, CHECK and ALERT rules, and the weather repository with a fake internet (alerts, the NWS backup forecast, and spots outside the US)
 - Near me distance sorting and the share text
 - Sign up rules and the Firebase error messages
@@ -277,7 +281,7 @@ env.example.json     the shape of env.json with an empty key
 - **provider** for app state
 - **google_fonts** for Inter
 - **intl** for formatting dates and times
-- **http** to call Google Places, Open-Meteo and the National Weather Service
+- **http** to call Google Places, Open-Meteo, the National Weather Service and the OpenStreetMap routing server
 - **firebase_core** to connect to Firebase
 - **firebase_auth** for email and password accounts
 - **cloud_firestore** for the shared live database

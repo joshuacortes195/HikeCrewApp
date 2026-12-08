@@ -58,4 +58,34 @@ class PlacesService {
     }
     return PlaceDetails.fromJson(jsonDecode(response.body));
   }
+
+  // finds the parking lots closest to a trail, nearest first, for the meeting spot
+  // same four fields as details so it stays cheap
+  Future<List<PlaceDetails>> nearbyParking(double lat, double lng) async {
+    final response = await _client
+        .post(
+          Uri.https('places.googleapis.com', '/v1/places:searchNearby'),
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Goog-Api-Key': _key,
+            'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location',
+          },
+          body: jsonEncode({
+            'includedTypes': ['parking'],
+            'maxResultCount': 3,
+            'rankPreference': 'DISTANCE',
+            'locationRestriction': {
+              'circle': {
+                'center': {'latitude': lat, 'longitude': lng},
+                'radius': 3000.0,
+              },
+            },
+          }),
+        )
+        .timeout(_timeout);
+    if (response.statusCode != 200) {
+      throw Exception('nearby search failed');
+    }
+    return PlaceDetails.listFromJson(jsonDecode(response.body));
+  }
 }

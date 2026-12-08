@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../data/places_service.dart';
+import '../data/trail_service.dart';
 import '../models/date_text.dart';
 import '../models/hike.dart';
 import '../models/place.dart';
 import '../providers/hikes_provider.dart';
-import '../providers/place_search_provider.dart';
-import '../theme/app_theme.dart';
+import '../providers/trail_plan_provider.dart';
 import '../widgets/cancel_hike_button.dart';
+import '../widgets/form_header.dart';
 import '../widgets/hike_form_fields.dart';
 
 // week 4: opens manage hike for a hike you host, the same form filled in
@@ -35,7 +36,8 @@ class CreateHikeScreen extends StatefulWidget {
 
 class _CreateHikeScreenState extends State<CreateHikeScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _title = TextEditingController();
+  // week 4: the trail or peak, it's also the hike's name now
+  final _trail = TextEditingController();
   final _place = TextEditingController();
   // week 4: what the crew should know, shows under "The plan" on details
   final _plan = TextEditingController();
@@ -43,13 +45,14 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
   final _timeText = TextEditingController();
   final _miles = TextEditingController();
   final _feet = TextEditingController();
-  // week 4: runs the google places search under the meeting spot box
-  late final PlaceSearchProvider _search;
+  // week 4: runs the trail and meeting spot searches and the distance guess
+  late final TrailPlanProvider _trailPlan;
 
   DateTime? _date;
   TimeOfDay? _time;
   CellService _service = CellService.limited;
   bool _publishing = false; // week 3: true while we look up the place and save
+  Object? _lastGuess; // week 4: the guess already put in the boxes
 
   bool get _isEditing => widget.editing != null;
 
@@ -61,16 +64,29 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
     _miles.addListener(() => setState(() {}));
     _feet.addListener(() => setState(() {}));
     final hike = widget.editing;
-    _search = PlaceSearchProvider(
+    _trailPlan = TrailPlanProvider(
       PlacesService(),
-      picked: PlaceDetails.savedOn(hike),
+      TrailService(),
+      spot: PlaceDetails.savedOn(hike),
     );
+    _trailPlan.addListener(_fromPlan);
     if (hike != null) _fillIn(hike);
+  }
+
+  // week 4: copies the meeting spot picked for you and the guessed miles and climb into the boxes
+  void _fromPlan() {
+    final spot = _trailPlan.spot.picked;
+    if (spot != null && _place.text != spot.name) _place.text = spot.name;
+    final guess = _trailPlan.estimate;
+    if (guess == null || identical(guess, _lastGuess)) return;
+    _lastGuess = guess;
+    _miles.text = guess.milesText;
+    _feet.text = '${guess.gainFeet}';
   }
 
   // week 4: copies the hike into every box for manage hike
   void _fillIn(Hike hike) {
-    _title.text = hike.title;
+    _trail.text = hike.title;
     _place.text = hike.spotName;
     _plan.text = hike.planText;
     _miles.text = hike.milesText;
@@ -83,18 +99,11 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
   // cleans up all the text boxes when you leave the form
   @override
   void dispose() {
-    for (final c in [
-      _title,
-      _place,
-      _plan,
-      _dateText,
-      _timeText,
-      _miles,
-      _feet,
-    ]) {
-      c.dispose();
+    final boxes = [_trail, _place, _plan, _dateText, _timeText, _miles, _feet];
+    for (final box in boxes) {
+      box.dispose();
     }
-    _search.dispose();
+    _trailPlan.dispose();
     super.dispose();
   }
 
@@ -130,15 +139,15 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
 
   // week 4: the hike built from every box, the picked place brings its name, address and coordinates
   Hike _fromForm(HikesProvider hikes) {
-    final spot = _search.picked;
+    final spot = _trailPlan.spot.picked;
     final plan = _plan.text.trim();
     final old = widget.editing;
     return Hike(
       id: old?.id ?? '', // firestore picks the id for a new hike
       hostId: old?.hostId ?? hikes.userId ?? '',
       hostName: old?.hostName ?? hikes.userName,
-      title: _title.text.trim(),
-      trailName: _title.text.trim(),
+      title: _trail.text.trim(),
+      trailName: _trail.text.trim(),
       location: _place.text.trim(),
       dateTime: _when!,
       miles: double.parse(_miles.text.trim()),
@@ -184,8 +193,6 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-
     return Scaffold(
       // top bar with just the back arrow
       appBar: AppBar(),
@@ -194,40 +201,29 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
           children: [
-            // small orange "PLAN AN ADVENTURE" label and the big title
-            Text(
-              _isEditing ? 'UPDATE THE PLAN' : 'PLAN AN ADVENTURE',
-              style: text.labelLarge?.copyWith(
-                color: AppColors.orange,
-                fontSize: 13,
-                letterSpacing: 0.8,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              _isEditing ? 'Manage hike' : 'Create hike',
-              style: text.headlineLarge,
-            ),
+            // small orange label and the big title
+            FormHeader(editing: _isEditing),
             const SizedBox(height: 24),
 
-            // week 4: every box, with the places search ready under the meeting spot
-            ChangeNotifierProvider.value(
-              value: _search,
-              child: HikeFormFields(
-                title: _title,
-                place: _place,
-                plan: _plan,
-                dateText: _dateText,
-                timeText: _timeText,
-                miles: _miles,
-                feet: _feet,
-                date: _date,
-                time: _time,
-                service: _service,
-                onDatePicked: _setDate,
-                onTimePicked: _setTime,
-                onServiceChanged: (picked) => setState(() => _service = picked),
-              ),
+            // week 4: every box, the trail search fills in the meeting spot, miles and climb
+            HikeFormFields(
+              plan: _trailPlan,
+              trail: _trail,
+              place: _place,
+              planText: _plan,
+              dateText: _dateText,
+              timeText: _timeText,
+              miles: _miles,
+              feet: _feet,
+              date: _date,
+              time: _time,
+              service: _service,
+              onDatePicked: _setDate,
+              onTimePicked: _setTime,
+              onServiceChanged: (picked) => setState(() => _service = picked),
+              onTrailPicked: _trailPlan.trailPicked,
+              onSpotPicked: _trailPlan.spotPicked,
+              onNearbyChosen: _trailPlan.nearbyChosen,
             ),
             const SizedBox(height: 28),
 

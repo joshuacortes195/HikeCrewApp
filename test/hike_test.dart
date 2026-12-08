@@ -14,6 +14,17 @@ Hike _hike(double miles, int feet) => testHike(
 
 void main() {
   // checks the difficulty pill shows the right level for different hikes
+  test('the card says where to meet when the trail is the title', () {
+    final hike = testHike(
+      title: 'Mount Rubidoux',
+      trailName: 'Mount Rubidoux',
+      placeName: 'Mount Rubidoux Parking',
+    );
+    expect(hike.meetLine, 'Meet at Mount Rubidoux Parking');
+    // older hikes with their own trail name keep both
+    expect(testHike().meetLine, 'Test trail · Parking lot');
+  });
+
   test('short and flat hikes are easy', () {
     expect(_hike(2.2, 280).difficulty, Difficulty.easy);
   });

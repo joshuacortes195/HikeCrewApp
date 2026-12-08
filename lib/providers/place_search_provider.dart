@@ -83,6 +83,15 @@ class PlaceSearchProvider extends ChangeNotifier {
     return _picked?.name;
   }
 
+  // sets the pick from code, like the parking lot closest to the trail
+  void choose(PlaceDetails place) {
+    _debounce?.cancel();
+    _requestNumber++;
+    _suggestions = [];
+    _picked = place;
+    notifyListeners();
+  }
+
   // stops the timer when the form closes
   @override
   void dispose() {
