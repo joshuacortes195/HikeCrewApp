@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/date_text.dart';
 import '../models/hike.dart';
+import '../models/maps_link.dart';
 import '../theme/app_theme.dart';
 
 // white card under the stats on the details screen, says when and where the crew meets
@@ -9,6 +11,25 @@ class MeetingSpotCard extends StatelessWidget {
   const MeetingSpotCard({super.key, required this.hike});
 
   final Hike hike;
+
+  // week 4: opens the maps app at the meeting spot, or says so if it can't
+  Future<void> _openMaps(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    var opened = false;
+    try {
+      opened = await launchUrl(
+        mapsLink(hike),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {
+      opened = false;
+    }
+    if (!opened) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Couldn\'t open maps on this phone.')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +69,15 @@ class MeetingSpotCard extends StatelessWidget {
           if (hike.formattedAddress.isNotEmpty) ...[
             const SizedBox(height: 2),
             Text(hike.formattedAddress, style: text.bodySmall),
+          ],
+          // week 4: view meeting spot, only when there's a real place or coordinates to open
+          if (hike.hasCoordinates || hike.formattedAddress.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () => _openMaps(context),
+              icon: const Icon(Icons.map_outlined),
+              label: const Text('View meeting spot'),
+            ),
           ],
         ],
       ),
