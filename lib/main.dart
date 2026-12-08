@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'data/auth_service.dart';
 import 'data/firestore_hike_repository.dart';
+import 'data/location_service.dart';
 import 'data/user_repository.dart';
 import 'data/weather_repository.dart';
 import 'firebase_options.dart';
@@ -11,6 +12,7 @@ import 'providers/auth_provider.dart';
 import 'providers/chat_provider.dart';
 import 'providers/gear_provider.dart';
 import 'providers/hikes_provider.dart';
+import 'providers/near_me_provider.dart';
 import 'providers/weather_provider.dart';
 import 'screens/auth_gate.dart';
 import 'theme/app_theme.dart';
@@ -46,6 +48,10 @@ Future<void> main() async {
         ChangeNotifierProxyProvider<AuthProvider, ChatProvider>(
           create: (_) => ChatProvider(FirestoreHikeRepository()),
           update: (_, auth, chat) => chat!..setUser(auth.user),
+        ),
+        // week 4: the near me chip, where the phone is
+        ChangeNotifierProvider(
+          create: (_) => NearMeProvider(LocationService()),
         ),
         // week 4: the weather cards, open-meteo plus nws alerts
         ChangeNotifierProvider(

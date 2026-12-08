@@ -15,12 +15,14 @@ class HikeCard extends StatelessWidget {
     required this.onTap,
     this.showJoined = false,
     this.note,
+    this.distance,
   });
 
   final Hike hike;
   final VoidCallback onTap;
   final bool showJoined; // adds the joined pill on the photo, used on my hikes
   final String? note; // extra line like "Your gear: First-aid kit · Packed"
+  final String? distance; // week 4: "12.4 mi away" when near me is on
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +65,17 @@ class HikeCard extends StatelessWidget {
               color: AppColors.darkGreen,
             ),
           ),
+          // week 4: how far away it is, only with the near me chip on
+          if (distance != null) ...[
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                const Icon(Icons.near_me, size: 16, color: AppColors.orange),
+                const SizedBox(width: 4),
+                Text(distance!, style: text.bodyMedium),
+              ],
+            ),
+          ],
           // week 2: your gear line, only on my hikes when you've claimed something
           if (note != null) ...[
             const SizedBox(height: 8),

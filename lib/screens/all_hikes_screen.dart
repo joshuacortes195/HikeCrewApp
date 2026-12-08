@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/hikes_provider.dart';
+import '../providers/near_me_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/create_hike_button.dart';
 import '../widgets/difficulty_filter_bar.dart';
@@ -20,7 +21,9 @@ class AllHikesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<HikesProvider>();
-    final hikes = provider.visibleHikes;
+    // week 4: closest first when the near me chip is on
+    final nearMe = context.watch<NearMeProvider>();
+    final hikes = nearMe.sorted(provider.visibleHikes);
     final text = Theme.of(context).textTheme;
 
     return SafeArea(
@@ -82,6 +85,7 @@ class AllHikesScreen extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 24),
                 child: HikeCard(
                   hike: hike,
+                  distance: nearMe.distanceFor(hike),
                   onTap: () => openHikeDetails(context, hike),
                 ),
               ),

@@ -5,9 +5,11 @@ import 'package:provider/provider.dart';
 import '../models/hike.dart';
 import '../providers/hikes_provider.dart';
 import '../theme/app_theme.dart';
+import 'near_me_chip.dart';
 
 // the all hikes, easy, moderate and hard chips under the search bar on the all hikes screen
 // week 3: plus a saved chip at the end that shows only your bookmarks
+// week 4: and a near me chip that sorts by distance, it works on top of the others
 class DifficultyFilterBar extends StatelessWidget {
   const DifficultyFilterBar({super.key});
 
@@ -42,6 +44,8 @@ class DifficultyFilterBar extends StatelessWidget {
               color: provider.savedOnly ? AppColors.white : AppColors.darkGreen,
             ),
           ),
+          const SizedBox(width: 8),
+          const NearMeChip(),
         ],
       ),
     );
