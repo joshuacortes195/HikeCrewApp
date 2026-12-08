@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/edit_profile_dialog.dart';
+import '../widgets/info_dialog.dart';
 import '../widgets/lime_card.dart';
 import '../widgets/pill_label.dart';
 import '../widgets/profile_stats_card.dart';
@@ -38,6 +39,7 @@ class ProfileScreen extends StatelessWidget {
                 height: 180,
                 width: double.infinity,
                 fit: BoxFit.cover,
+                excludeFromSemantics: true,
               ),
               const Positioned(
                 left: 20,
@@ -91,7 +93,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
-                _settings(),
+                _settings(context),
                 const SizedBox(height: 16),
 
                 // orange log out link at the bottom
@@ -112,7 +114,8 @@ class ProfileScreen extends StatelessWidget {
   }
 
   // week 2: white card with the three settings rows, they don't do anything yet
-  Widget _settings() {
+  // week 4: privacy and help open a short popup, notifications came out since there's nothing to set yet
+  Widget _settings(BuildContext context) {
     // week 2: material instead of a plain box so the rows still show the tap ripple
     return Material(
       color: AppColors.white,
@@ -123,23 +126,46 @@ class ProfileScreen extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          _settingRow(Icons.notifications_none, 'Notifications'),
+          _settingRow(
+            Icons.lock_outline,
+            'Privacy',
+            () => _info(context, 'Privacy', const [
+              'Your name, bio and the hikes you host or join are shared with everyone signed in to HikeCrew, so the crew knows who\'s coming.',
+              'Chat messages and gear claims can be seen by anyone who opens the hike. Your bookmarks are only visible to you.',
+              'Your location is only used on your phone to sort hikes for the Near me chip. It is never saved or shared.',
+            ]),
+          ),
           const Divider(),
-          _settingRow(Icons.lock_outline, 'Privacy'),
-          const Divider(),
-          _settingRow(Icons.help_outline, 'Help and support'),
+          _settingRow(
+            Icons.help_outline,
+            'Help and support',
+            () => _info(context, 'Help and support', const [
+              'Find a hike on All hikes and tap Join hike. Then claim gear on the Gear tab and say hi on the Chat tab.',
+              'Hosting? Tap + to plan a hike. Use Manage hike to change the plan or cancel it.',
+              'Forgot your password? Log out, then tap Forgot password on the login screen.',
+            ]),
+          ),
         ],
       ),
     );
   }
 
   // week 2: one settings row with its icon, label and arrow
-  Widget _settingRow(IconData icon, String label) {
+  // week 4: each one opens something now
+  Widget _settingRow(IconData icon, String label, VoidCallback onTap) {
     return ListTile(
       leading: Icon(icon, color: AppColors.darkGreen),
       title: Text(label),
       trailing: const Icon(Icons.chevron_right, color: AppColors.grey),
-      onTap: () {},
+      onTap: onTap,
+    );
+  }
+
+  // week 4: opens the privacy or help popup
+  void _info(BuildContext context, String title, List<String> paragraphs) {
+    showDialog<void>(
+      context: context,
+      builder: (_) => InfoDialog(title: title, paragraphs: paragraphs),
     );
   }
 }
