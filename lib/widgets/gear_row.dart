@@ -12,11 +12,13 @@ class GearRow extends StatelessWidget {
     required this.hikeId,
     required this.item,
     required this.canClaim,
+    required this.isHost,
   });
 
   final String hikeId;
   final GearItem item;
   final bool canClaim;
+  final bool isHost; // week 4: the host can remove any item
 
   // the grey line under the name, like You · Packed, Maya · Not packed or Unclaimed
   String _statusLine(String? userId) {
@@ -33,6 +35,33 @@ class GearRow extends StatelessWidget {
     final problem = await gear.claim(hikeId, item.id);
     if (problem != null) {
       messenger.showSnackBar(SnackBar(content: Text(problem)));
+    }
+  }
+
+  // week 4: asks first, then takes the item off the list
+  Future<void> _remove(BuildContext context, GearProvider gear) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text('Remove ${item.name}?'),
+        content: const Text('It comes off the checklist for everyone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: const Text('Keep it'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+    if (sure == true && !await gear.remove(hikeId, item, isHost: isHost)) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Couldn\'t remove it. Try again.')),
+      );
     }
   }
 
@@ -66,6 +95,13 @@ class GearRow extends StatelessWidget {
             ),
           ),
           _trailing(context, gear),
+          // week 4: the trash button, only on items you're allowed to remove
+          if (item.canRemove(userId, isHost: isHost))
+            IconButton(
+              onPressed: () => _remove(context, gear),
+              tooltip: 'Remove ${item.name}',
+              icon: const Icon(Icons.delete_outline),
+            ),
         ],
       ),
     );

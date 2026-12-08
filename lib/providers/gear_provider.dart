@@ -114,6 +114,21 @@ class GearProvider extends ChangeNotifier {
     }
   }
 
+  // takes an item off the list, the host can remove anything, others only their own unclaimed items
+  Future<bool> remove(
+    String hikeId,
+    GearItem item, {
+    required bool isHost,
+  }) async {
+    if (!item.canRemove(_userId, isHost: isHost)) return false;
+    try {
+      await _repository.removeGear(hikeId, item.id);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   // runs from the add a shared item popup, adds the item as unclaimed
   Future<bool> add(String hikeId, String name) async {
     final userId = _userId;

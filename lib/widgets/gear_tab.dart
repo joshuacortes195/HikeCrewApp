@@ -158,7 +158,14 @@ class GearTab extends StatelessWidget {
           : Column(
               children: [
                 for (final item in items) ...[
-                  GearRow(hikeId: hike.id, item: item, canClaim: inCrew),
+                  GearRow(
+                    hikeId: hike.id,
+                    item: item,
+                    canClaim: inCrew,
+                    isHost: hike.isHostedBy(
+                      context.read<HikesProvider>().userId,
+                    ),
+                  ),
                   if (item != items.last) const Divider(),
                 ],
               ],

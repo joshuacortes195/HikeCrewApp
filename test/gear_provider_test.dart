@@ -122,4 +122,26 @@ void main() {
     );
     expect(gear.gearFor('eagle-rock'), isNull);
   });
+
+  // week 4: removing follows the same rule
+  test(
+    'you can remove your own unclaimed item but not someone else\'s',
+    () async {
+      await gear.add('eagle-rock', 'Snacks');
+      await settle();
+      final snacks = gear.gearFor('eagle-rock')!.last;
+      expect(await gear.remove('eagle-rock', first(), isHost: false), false);
+      expect(await gear.remove('eagle-rock', snacks, isHost: false), true);
+      await settle();
+      expect(gear.gearFor('eagle-rock')!.length, 1);
+    },
+  );
+
+  test('the host can remove anything', () async {
+    await gear.claim('eagle-rock', first().id);
+    await settle();
+    expect(await gear.remove('eagle-rock', first(), isHost: true), true);
+    await settle();
+    expect(gear.gearFor('eagle-rock'), isEmpty);
+  });
 }
