@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/hike.dart';
+import '../providers/gear_provider.dart';
 import '../providers/hikes_provider.dart';
 import '../widgets/gear_tab.dart';
 import '../widgets/hike_stats_row.dart';
@@ -36,6 +37,8 @@ class _HikeDetailsScreenState extends State<HikeDetailsScreen>
   void initState() {
     super.initState();
     _tabs.addListener(() => setState(() {}));
+    // week 4: starts listening to this hike's checklist so the gear tab is ready
+    context.read<GearProvider>().listenTo(widget.hike.id);
   }
 
   // week 2: cleans up the tabs when you leave the screen
@@ -50,7 +53,7 @@ class _HikeDetailsScreenState extends State<HikeDetailsScreen>
     // week 2: grabs the latest version of this hike so joins and gear changes show right away
     final hike =
         context.watch<HikesProvider>().hikeById(widget.hike.id) ?? widget.hike;
-    final hostName = hike.hostName; // week 3: comes from the users table
+    final hostName = hike.hostName; // week 4: saved on the hike document
     final text = Theme.of(context).textTheme;
 
     return Scaffold(

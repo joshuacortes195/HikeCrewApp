@@ -1,4 +1,7 @@
-// week 3: one account saved on this phone, the signed in person or a sample crew member
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+// week 3: the signed in person
+// week 4: their firebase uid plus the users/{uid} document with their name and bio
 class AppUser {
   const AppUser({
     required this.id,
@@ -8,20 +11,21 @@ class AppUser {
     required this.createdAt,
   });
 
-  final int id;
+  final String id; // week 4: the firebase uid
   final String name;
   final String email;
   final String bio;
   final DateTime createdAt; // shows as "Since '26" on the profile
 
-  // builds a user from a row in the users table
-  factory AppUser.fromRow(Map<String, Object?> row) {
+  // week 4: builds a user from their users document, the email comes from firebase auth
+  factory AppUser.fromMap(String id, String email, Map<String, dynamic> data) {
     return AppUser(
-      id: row['id'] as int,
-      name: row['name'] as String,
-      email: (row['email'] as String?) ?? '',
-      bio: row['bio'] as String,
-      createdAt: DateTime.parse(row['created_at'] as String),
+      id: id,
+      name: data['displayName'] as String? ?? '',
+      email: email,
+      bio: data['bio'] as String? ?? '',
+      // null for a moment after sign up, until the server stamps the time
+      createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
     );
   }
 

@@ -4,12 +4,14 @@ import 'package:provider/provider.dart';
 import '../models/account_rules.dart';
 import '../providers/auth_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/forgot_password_dialog.dart';
 import '../widgets/labeled_field.dart';
 import '../widgets/login_header.dart';
 import 'sign_up_screen.dart';
 
 // login screen, the first screen you see when the app opens
 // week 3: logs you in with the email of an account saved on this phone
+// week 4: real firebase log in with email and password, plus forgot password
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -20,6 +22,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
+  final _passwordController = TextEditingController(); // week 4
   String? _error; // week 3: "no account with that email" under the email box
   bool _busy = false; // week 3: stops double taps while we check
 
@@ -27,6 +30,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void dispose() {
     _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
@@ -37,7 +41,10 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _busy = true);
     String? error;
     try {
-      error = await context.read<AuthProvider>().logIn(_emailController.text);
+      error = await context.read<AuthProvider>().logIn(
+        _emailController.text,
+        _passwordController.text,
+      );
     } catch (_) {
       error = 'Something went wrong. Try again.';
     }
@@ -46,6 +53,14 @@ class _LoginScreenState extends State<LoginScreen> {
       _busy = false;
       _error = error;
     });
+  }
+
+  // week 4: opens the reset popup with the email already filled in
+  void _openForgotPassword() {
+    showDialog<void>(
+      context: context,
+      builder: (_) => ForgotPasswordDialog(email: _emailController.text),
+    );
   }
 
   // week 3: opens the sign up screen
@@ -100,8 +115,26 @@ class _LoginScreenState extends State<LoginScreen> {
                       keyboardType: TextInputType.emailAddress,
                       validator: checkEmail,
                     ),
+                    const SizedBox(height: 16),
+                    // week 4: the password box, letters hidden
+                    LabeledField(
+                      label: 'Password',
+                      controller: _passwordController,
+                      obscureText: true,
+                      validator: (v) =>
+                          (v ?? '').isEmpty ? 'Enter your password' : null,
+                    ),
+                    // week 4: forgot password link under the password box
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: _openForgotPassword,
+                        child: const Text('Forgot password?'),
+                      ),
+                    ),
 
                     // week 3: the inline error when there's no account for that email
+                    // week 4: now it's things like wrong email or password
                     if (_error != null) ...[
                       const SizedBox(height: 10),
                       Text(
@@ -112,7 +145,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ],
 
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 16),
 
                     // big green log in button, greyed out while we check
                     FilledButton(

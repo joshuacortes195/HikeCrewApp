@@ -39,9 +39,7 @@ class _AddGearDialogState extends State<AddGearDialog> {
         autofocus: true,
         textCapitalization: TextCapitalization.sentences,
         onSubmitted: (_) => _add(),
-        decoration: InputDecoration(
-          errorText: _error,
-        ),
+        decoration: InputDecoration(errorText: _error),
       ),
       // cancel closes without adding, add checks the name first
       actions: [

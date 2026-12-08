@@ -1,31 +1,43 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'data/session_store.dart';
-import 'data/sqlite_hike_repository.dart';
+import 'data/auth_service.dart';
+import 'data/firestore_hike_repository.dart';
 import 'data/user_repository.dart';
+import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
+import 'providers/gear_provider.dart';
 import 'providers/hikes_provider.dart';
 import 'screens/auth_gate.dart';
 import 'theme/app_theme.dart';
 
 // starts the app, loads the hikes in the background and sets up your profile
 // week 3: everything now comes from the database on the phone, and the saved session is checked first
-void main() {
+// week 4: connects to firebase first, then everything comes live from firestore
+Future<void> main() async {
   // week 3: needed before touching the database or saved settings
   WidgetsFlutterBinding.ensureInitialized();
+  // week 4: hooks the app up to our firebase project, firestore keeps an offline copy by default
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(
     MultiProvider(
       providers: [
-        // week 3: who's signed in, checks for a saved session right away
+        // week 4: who's signed in, firebase remembers them between launches
         ChangeNotifierProvider(
-          create: (_) =>
-              AuthProvider(UserRepository(), SessionStore())..restoreSession(),
+          create: (_) => AuthProvider(AuthService(), UserRepository()),
         ),
         // week 3: the hikes, told whenever the signed in person changes so it shows their own stuff
         ChangeNotifierProxyProvider<AuthProvider, HikesProvider>(
-          create: (_) => HikesProvider(SqliteHikeRepository())..loadHikes(),
+          create: (_) => HikesProvider(FirestoreHikeRepository()),
           update: (_, auth, hikes) => hikes!..setUser(auth.user),
+        ),
+        // week 4: the gear checklists, follows the signed in person and the hikes they're in
+        ChangeNotifierProxyProvider2<AuthProvider, HikesProvider, GearProvider>(
+          create: (_) => GearProvider(FirestoreHikeRepository()),
+          update: (_, auth, hikes, gear) => gear!
+            ..setUser(auth.user)
+            ..listenToAll(hikes.myHikeIds),
         ),
       ],
       child: const HikeCrewApp(),

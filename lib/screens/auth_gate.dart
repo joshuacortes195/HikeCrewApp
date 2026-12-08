@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
-import '../providers/hikes_provider.dart';
 import '../widgets/retry_message.dart';
 import 'home_shell.dart';
 import 'login_screen.dart';
@@ -16,21 +15,19 @@ class AuthGate extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
 
     // still checking for a saved session, quick spinner
+    // week 4: also shows while your profile loads from firestore
     if (!auth.isReady) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     // the database wouldn't open, friendly message with a retry button
+    // week 4: now it's your profile that couldn't load, try again listens to it once more
     if (auth.failed) {
       return Scaffold(
         body: SafeArea(
           child: Center(
             child: RetryMessage(
-              message: 'We couldn\'t open your saved hikes.',
-              // tries the session and the hikes again
-              onRetry: () {
-                auth.restoreSession();
-                context.read<HikesProvider>().loadHikes();
-              },
+              message: 'We couldn\'t load your profile. Check your connection.',
+              onRetry: auth.retry,
             ),
           ),
         ),

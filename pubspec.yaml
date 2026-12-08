@@ -17,14 +17,14 @@ dependencies:
   google_fonts: ^6.3.3
   # formats the dates and times on cards and forms
   intl: ^0.20.3
-  # week 3: the local database that saves hikes, accounts, gear and bookmarks
-  sqflite: ^2.4.6
-  # week 3: builds the database file path
-  path: ^1.9.1
-  # week 3: remembers who's signed in between app launches
-  shared_preferences: ^2.5.6
   # week 3: talks to open-meteo for the weather card
   http: ^1.6.0
+  # week 4: connects the app to our firebase project
+  firebase_core: ^5.2.0
+  # week 4: real accounts with email and password
+  firebase_auth: ^7.1.0
+  # week 4: the shared online database every phone reads and writes
+  cloud_firestore: ^7.2.0
 
 dev_dependencies:
   flutter_test:

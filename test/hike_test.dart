@@ -1,26 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hike_crew/models/hike.dart';
 
+import 'test_hikes.dart';
+
 // makes a fake hike with just the miles and feet we want to test
-Hike _hike(double miles, int feet) {
-  return Hike(
-    id: 'test',
-    title: 'Test hike',
-    trailName: 'Test trail',
-    location: 'Somewhere, CA',
-    meetingSpot: 'Parking lot',
-    dateTime: DateTime(2026, 11, 7, 7),
-    miles: miles,
-    elevationGainFeet: feet,
-    cellService: CellService.good,
-    hostId: 1,
-    hostName: 'Joshua Cortes',
-    crewIds: const [1, 2],
-    gear: const [],
-    planText: '',
-    photoPath: 'assets/images/rock.jpg',
-  );
-}
+// week 4: built with the shared test helper
+Hike _hike(double miles, int feet) => testHike(
+  miles: miles,
+  feet: feet,
+  crew: ['maya', 'leo'],
+  when: DateTime(2026, 11, 7, 7),
+);
 
 void main() {
   // checks the difficulty pill shows the right level for different hikes
@@ -53,5 +43,14 @@ void main() {
   // checks the orange date line on the hike cards reads right
   test('date line reads like the design', () {
     expect(_hike(4.6, 850).shortDateLine, 'SAT, NOV 7 · 7:00 AM');
+  });
+
+  // week 4: the meeting spot uses the picked place name, or the typed text if there isn't one
+  test('spot name prefers the picked place', () {
+    expect(testHike(location: 'the lot').spotName, 'the lot');
+    expect(
+      testHike(location: 'the lot', placeName: 'Trippet Ranch').spotName,
+      'Trippet Ranch',
+    );
   });
 }

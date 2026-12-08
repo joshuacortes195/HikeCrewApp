@@ -14,6 +14,8 @@ class LabeledField extends StatelessWidget {
     this.readOnly = false,
     this.onTap,
     this.suffixIcon,
+    this.obscureText = false,
+    this.maxLines = 1,
   });
 
   final String label;
@@ -25,6 +27,10 @@ class LabeledField extends StatelessWidget {
   final bool readOnly;
   final VoidCallback? onTap;
   final Widget? suffixIcon;
+  // week 4: hides the letters in the password boxes
+  final bool obscureText;
+  // week 4: the plan box on create hike is a few lines tall
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +45,8 @@ class LabeledField extends StatelessWidget {
           validator: validator,
           readOnly: readOnly,
           onTap: onTap,
+          obscureText: obscureText,
+          maxLines: maxLines,
           // week 3: no light example text inside the box
           decoration: InputDecoration(suffixIcon: suffixIcon),
         ),

@@ -8,6 +8,7 @@ import '../widgets/labeled_field.dart';
 import '../widgets/login_header.dart';
 
 // week 3: sign up screen, opens from "New to the crew? Sign up" on login
+// week 4: makes a real firebase account with a password and a users document
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
 
@@ -19,13 +20,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _email = TextEditingController();
+  final _password = TextEditingController(); // week 4
   String? _error; // shows if the email is already taken
   bool _busy = false; // stops double taps while we save
 
   // cleans up the boxes when you leave sign up
   @override
   void dispose() {
-    for (final c in [_name, _email]) {
+    for (final c in [_name, _email, _password]) {
       c.dispose();
     }
     super.dispose();
@@ -42,6 +44,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       error = await context.read<AuthProvider>().signUp(
         _name.text,
         _email.text,
+        _password.text,
       );
     } catch (_) {
       error = 'Something went wrong. Try again.';
@@ -96,8 +99,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     keyboardType: TextInputType.emailAddress,
                     validator: checkEmail,
                   ),
+                  const SizedBox(height: 16),
+                  // week 4: password box, firebase needs 6 or more characters
+                  LabeledField(
+                    label: 'Password',
+                    controller: _password,
+                    obscureText: true,
+                    validator: checkPassword,
+                  ),
 
                   // the duplicate email message
+                  // week 4: or any other firebase problem in plain words
                   if (_error != null) ...[
                     const SizedBox(height: 12),
                     Text(

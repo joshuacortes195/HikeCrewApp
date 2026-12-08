@@ -3,21 +3,35 @@ import '../models/hike.dart';
 
 // where the hikes come from and where every change gets saved
 // week 3: this is now just the list of jobs, the sqlite version saves to the phone and the in memory one is for tests
+// week 4: the firestore version replaced sqlite, everything is a live stream so other phones' changes show up on their own
 abstract class HikeRepository {
-  // week 3: every hike with its crew and gear, loaded when the app opens
-  Future<List<Hike>> fetchHikes();
+  // week 4: every hike, sent again whenever any of them changes
+  Stream<List<Hike>> watchHikes();
 
-  // week 3: saves a newly published hike, with the host as the first one going
-  Future<void> addHike(Hike hike);
+  // week 4: saves a newly published hike and hands back its new id
+  Future<String> addHike(Hike hike);
 
-  // week 3: join hike and leave hike
-  Future<void> joinHike(String hikeId, int userId);
-  Future<void> leaveHike(String hikeId, int userId);
+  // week 4: join hike and leave hike, only ever touch the signed in person's own spot
+  Future<void> joinHike(String hikeId, String userId, String userName);
+  Future<void> leaveHike(String hikeId, String userId);
 
-  // week 3: saves a new or changed gear item, used by claim, pack and add gear
-  Future<void> saveGear(String hikeId, GearItem item);
+  // week 4: puts a new name on every hike you're part of, after edit profile
+  Future<void> renameInHikes(String userId, String name, List<Hike> myHikes);
 
-  // week 3: the bookmarks for one account
-  Future<Set<String>> savedHikeIds(int userId);
-  Future<void> setSaved(int userId, String hikeId, bool saved);
+  // week 4: one hike's shared checklist, live
+  Stream<List<GearItem>> watchGear(String hikeId);
+  Future<void> addGear(String hikeId, String name, String userId);
+  // hands back false if someone else got to it first
+  Future<bool> claimGear(
+    String hikeId,
+    String gearId,
+    String userId,
+    String userName,
+  );
+  Future<void> unclaimGear(String hikeId, String gearId);
+  Future<void> setPacked(String hikeId, String gearId, bool packed);
+
+  // week 4: the bookmarks for one account, live
+  Stream<Set<String>> watchSaved(String userId);
+  Future<void> setSaved(String userId, String hikeId, bool saved);
 }

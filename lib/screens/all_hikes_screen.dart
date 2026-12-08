@@ -57,13 +57,16 @@ class AllHikesScreen extends StatelessWidget {
 
           // the bottom part, a spinner while loading, an empty message if a chip has no hikes, or the hike cards
           // week 3: or a retry message if the database couldn't load
+          // week 4: and a create hike nudge when nobody has posted anything yet
           if (provider.isLoading)
             const Center(child: CircularProgressIndicator())
           else if (provider.loadFailed)
             RetryMessage(
-              message: 'We couldn\'t load the hikes saved on your phone.',
-              onRetry: provider.loadHikes,
+              message: 'We couldn\'t load the hikes. Check your connection.',
+              onRetry: provider.retry,
             )
+          else if (provider.noHikesYet)
+            _firstHike(text)
           else if (hikes.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 40),
@@ -82,6 +85,26 @@ class AllHikesScreen extends StatelessWidget {
                   onTap: () => openHikeDetails(context, hike),
                 ),
               ),
+        ],
+      ),
+    );
+  }
+
+  // week 4: shows when there are no hikes at all, points you to create hike
+  Widget _firstHike(TextTheme text) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 32),
+      child: Column(
+        children: [
+          Text('No hikes yet', style: text.titleLarge),
+          const SizedBox(height: 8),
+          Text(
+            'Be the first to post one. Everyone with the app will see it right away.',
+            textAlign: TextAlign.center,
+            style: text.bodyMedium,
+          ),
+          const SizedBox(height: 20),
+          CreateHikeButton(onPublished: onHikePublished, label: 'Create hike'),
         ],
       ),
     );

@@ -1,6 +1,7 @@
 import 'hike.dart';
 
 // week 3: the search bar rule, matches the title, trail, location or meeting spot, ignoring caps
+// week 4: the meeting spot is the typed location plus the picked place name and address
 bool matchesSearch(Hike hike, String search) {
   final words = search.trim().toLowerCase();
   if (words.isEmpty) return true;
@@ -8,7 +9,8 @@ bool matchesSearch(Hike hike, String search) {
     hike.title,
     hike.trailName,
     hike.location,
-    hike.meetingSpot,
+    hike.placeName,
+    hike.formattedAddress,
   ].any((field) => field.toLowerCase().contains(words));
 }
 

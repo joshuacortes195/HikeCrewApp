@@ -21,6 +21,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
     text: context.read<AuthProvider>().user?.bio,
   );
   String? _nameError; // shows under the name box if you clear it
+  bool _saving = false; // week 4: stops double taps while it saves
 
   // cleans up the boxes when the popup closes
   @override
@@ -32,6 +33,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
 
   // runs when you tap save, your name can't be empty
   // week 3: saves to the database, then reloads the hikes so "Hosted by" shows the new name
+  // week 4: saves your users document, then puts the new name on every hike you're in
   Future<void> _save() async {
     if (_name.text.trim().isEmpty) {
       setState(() => _nameError = 'Your name can\'t be empty');
@@ -39,9 +41,20 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
     }
     final hikes = context.read<HikesProvider>();
     final navigator = Navigator.of(context);
-    await context.read<AuthProvider>().updateProfile(_name.text, _bio.text);
-    await hikes.loadHikes();
-    navigator.pop();
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _saving = true);
+    try {
+      await context.read<AuthProvider>().updateProfile(_name.text, _bio.text);
+      await hikes.renameInHikes(_name.text);
+      navigator.pop();
+    } catch (_) {
+      // week 4: couldn't save, keep the popup open so nothing is lost
+      if (!mounted) return;
+      setState(() => _saving = false);
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Couldn\'t save. Check your connection.')),
+      );
+    }
   }
 
   @override
@@ -55,9 +68,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
           TextField(
             controller: _name,
             textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(
-              errorText: _nameError,
-            ),
+            decoration: InputDecoration(errorText: _nameError),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -73,7 +84,10 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Cancel'),
         ),
-        TextButton(onPressed: _save, child: const Text('Save')),
+        TextButton(
+          onPressed: _saving ? null : _save,
+          child: Text(_saving ? 'Saving...' : 'Save'),
+        ),
       ],
     );
   }

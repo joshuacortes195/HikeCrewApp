@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/hike.dart';
+import '../providers/gear_provider.dart';
 import '../providers/hikes_provider.dart';
 import '../widgets/create_hike_button.dart';
 import '../widgets/hike_card.dart';
@@ -77,7 +78,7 @@ class _MyHikesScreenState extends State<MyHikesScreen> {
             const SizedBox(height: 14),
             ..._goingList(
               provider.upcomingJoined,
-              'You haven\'t joined a hike yet. Find one on All hikes.',
+              'You haven\'t joined a hike yet. Find one on All hikes, or tap + to plan your own.',
             ),
             const SizedBox(height: 12),
             Text('You are hosting', style: text.titleLarge),
@@ -109,7 +110,11 @@ class _MyHikesScreenState extends State<MyHikesScreen> {
   // week 2: one small card per hike you host, or a nudge to make one
   List<Widget> _hostingList(List<Hike> hikes) {
     if (hikes.isEmpty) {
-      return [_empty('Not hosting anything yet. Tap + to plan a hike.')];
+      return [
+        _empty(
+          'Not hosting anything yet. Tap + up top to plan a hike and invite the crew.',
+        ),
+      ];
     }
     return [
       for (final hike in hikes)
@@ -125,9 +130,8 @@ class _MyHikesScreenState extends State<MyHikesScreen> {
 
   // week 2: "Your gear: First-aid kit · Packed", only if you've claimed something on that hike
   String? _gearLine(Hike hike) {
-    // week 3: the signed in account
-    final userId = context.read<HikesProvider>().userId;
-    final mine = hike.gearClaimedBy(userId);
+    // week 4: your claimed items come from the gear provider's live checklists
+    final mine = context.watch<GearProvider>().claimedByMe(hike.id);
     if (mine.isEmpty) return null;
     final items = mine.map(
       (item) => '${item.name} · ${item.packed ? 'Packed' : 'Not packed'}',

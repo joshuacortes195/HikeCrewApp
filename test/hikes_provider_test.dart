@@ -1,93 +1,106 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hike_crew/data/in_memory_hike_repository.dart';
 import 'package:hike_crew/models/app_user.dart';
-import 'package:hike_crew/models/gear_item.dart';
+import 'package:hike_crew/models/hike.dart';
 import 'package:hike_crew/providers/hikes_provider.dart';
 
-// week 3: two pretend accounts so we can check each one sees their own stuff
-final _josh = AppUser(
-  id: 100,
-  name: 'Joshua Cortes',
-  email: 'josh@test.com',
-  bio: '',
-  createdAt: DateTime(2026),
-);
-final _juan = AppUser(
-  id: 101,
-  name: 'Juan',
-  email: 'juan@test.com',
-  bio: '',
-  createdAt: DateTime(2026),
-);
-
-// week 2: grabs one gear item off eagle rock so the tests read easier
-GearItem _gear(HikesProvider provider, String gearId) {
-  return provider
-      .hikeById('eagle-rock')!
-      .gear
-      .firstWhere((item) => item.id == gearId);
-}
+import 'test_hikes.dart';
 
 void main() {
+  late InMemoryHikeRepository repo;
   late HikesProvider provider;
 
-  // fresh sample hikes before every test
-  // week 3: signed in as josh, using the in memory repository so no database is needed
+  // fresh hikes before every test, signed in as josh
   setUp(() async {
-    provider = HikesProvider(InMemoryHikeRepository());
-    await provider.loadHikes();
-    provider.setUser(_josh);
-    await Future<void>.delayed(Duration.zero); // lets josh's bookmarks load
-  });
-
-  // claiming an unclaimed item gives it to you
-  test('claim assigns the item to the signed in user', () async {
-    await provider.claimGear('eagle-rock', 'er-blanket');
-    expect(_gear(provider, 'er-blanket').claimedById, _josh.id);
-    expect(_gear(provider, 'er-blanket').claimedByName, 'Joshua Cortes');
-  });
-
-  // you can't take an item someone else already claimed
-  test('claim does nothing if someone already has it', () async {
-    await provider.claimGear('eagle-rock', 'er-map');
-    expect(_gear(provider, 'er-map').claimedByName, 'Priya');
-  });
-
-  // only the person who claimed it can check it off
-  test('you can only pack your own items', () async {
-    await provider.togglePacked('eagle-rock', 'er-map');
-    expect(_gear(provider, 'er-map').packed, false);
-
-    await provider.claimGear('eagle-rock', 'er-filter');
-    await provider.togglePacked('eagle-rock', 'er-filter');
-    expect(_gear(provider, 'er-filter').packed, true);
-  });
-
-  // empty names don't get added to the checklist
-  test('add gear skips empty names', () async {
-    await provider.addGear('eagle-rock', '   ');
-    expect(provider.hikeById('eagle-rock')!.gear.length, 5);
-    await provider.addGear('eagle-rock', 'Headlamps');
-    expect(provider.hikeById('eagle-rock')!.gear.length, 6);
+    repo = InMemoryHikeRepository(hikes: threeHikes());
+    provider = HikesProvider(repo);
+    provider.setUser(josh);
+    await settle();
   });
 
   // joining and leaving moves the going count
   test('join and leave update the going count', () async {
     await provider.joinHike('fern-dell');
-    expect(provider.hikeById('fern-dell')!.goingCount, 5);
+    await settle();
+    expect(provider.hikeById('fern-dell')!.goingCount, 3);
+    expect(
+      provider.hikeById('fern-dell')!.participantNames['josh'],
+      'Joshua Cortes',
+    );
     await provider.leaveHike('fern-dell');
-    expect(provider.hikeById('fern-dell')!.goingCount, 4);
+    await settle();
+    expect(provider.hikeById('fern-dell')!.goingCount, 2);
+    expect(
+      provider.hikeById('fern-dell')!.participantNames.containsKey('josh'),
+      false,
+    );
   });
 
-  // week 3: two accounts on one phone each see their own my hikes and bookmarks
+  // week 4: leaving only takes you off, everyone else stays
+  test('leaving only removes the signed in person', () async {
+    await provider.joinHike('fern-dell');
+    await settle();
+    await provider.leaveHike('fern-dell');
+    await settle();
+    expect(provider.hikeById('fern-dell')!.participantIds, ['leo', 'maya']);
+  });
+
+  // week 4: joining twice doesn't add you twice
+  test('joining twice does nothing the second time', () async {
+    await provider.joinHike('eagle-rock');
+    await settle();
+    expect(await provider.joinHike('eagle-rock'), false);
+    expect(provider.hikeById('eagle-rock')!.goingCount, 2);
+  });
+
+  // the host can't leave their own hike
+  test('host cannot leave their own hike', () async {
+    provider.setUser(
+      AppUser(
+        id: 'leo',
+        name: 'Leo',
+        email: '',
+        bio: '',
+        createdAt: DateTime(2026),
+      ),
+    );
+    await settle();
+    expect(await provider.leaveHike('fern-dell'), false);
+    expect(provider.hikeById('fern-dell')!.isJoinedBy('leo'), true);
+  });
+
+  // week 4: cancelled hikes can't be joined
+  test('cancelled hikes cannot be joined', () async {
+    repo = InMemoryHikeRepository(
+      hikes: [testHike(id: 'off', status: HikeStatus.cancelled)],
+    );
+    provider = HikesProvider(repo)..setUser(josh);
+    await settle();
+    expect(await provider.joinHike('off'), false);
+    expect(provider.visibleHikes, isEmpty);
+  });
+
+  // week 4: publishing makes you the host and the first one going
+  test('new hikes have the host as the first one going', () async {
+    final id = await provider.addHike(
+      testHike(id: '', hostId: 'josh', crew: []),
+    );
+    await settle();
+    final hike = provider.hikeById(id!)!;
+    expect(hike.participantIds, ['josh']);
+    expect(provider.hosting.map((h) => h.id), contains(id));
+  });
+
+  // week 3: two accounts each see their own hikes and bookmarks
   test('each account sees its own hikes and bookmarks', () async {
     await provider.joinHike('fern-dell');
     await provider.toggleSaved('griffith');
+    await settle();
     expect(provider.upcomingJoined.map((h) => h.id), ['fern-dell']);
     expect(provider.isSaved('griffith'), true);
 
-    provider.setUser(_juan);
-    await Future<void>.delayed(Duration.zero); // lets juan's bookmarks load
+    provider.setUser(juan);
+    await settle();
     expect(provider.upcomingJoined, isEmpty);
     expect(provider.isSaved('griffith'), false);
   });
@@ -95,7 +108,17 @@ void main() {
   // week 3: the saved chip only shows bookmarked hikes
   test('saved chip shows only bookmarked hikes', () async {
     await provider.toggleSaved('eagle-rock');
+    await settle();
     provider.showSaved();
     expect(provider.visibleHikes.map((h) => h.id), ['eagle-rock']);
+  });
+
+  // week 4: renaming yourself updates your name on hikes you're in
+  test('edit profile name shows on your hikes', () async {
+    await provider.joinHike('griffith');
+    await settle();
+    await provider.renameInHikes('Josh C');
+    await settle();
+    expect(provider.hikeById('griffith')!.participantNames['josh'], 'Josh C');
   });
 }

@@ -43,9 +43,12 @@ class MeetingSpotCard extends StatelessWidget {
           const SizedBox(height: 12),
 
           // the meeting spot, like Trippet Ranch parking lot, with the city under it
-          Text(hike.meetingSpot, style: text.bodyLarge),
-          const SizedBox(height: 2),
-          Text(hike.location, style: text.bodySmall),
+          // week 4: the place name, with the full address under it when we have one
+          Text(hike.spotName, style: text.bodyLarge),
+          if (hike.formattedAddress.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(hike.formattedAddress, style: text.bodySmall),
+          ],
         ],
       ),
     );

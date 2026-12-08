@@ -26,6 +26,7 @@ class HikeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     // week 3: the host's name now comes from the users table
+    // week 4: it's saved right on the hike document
     final hostName = hike.hostName;
 
     // makes the whole card tappable, not just the view hike link
@@ -52,7 +53,7 @@ class HikeCard extends StatelessWidget {
           // hike title, trail and city, and the miles, gain and service line
           Text(hike.title, style: text.titleLarge),
           const SizedBox(height: 4),
-          Text('${hike.trailName} · ${hike.location}', style: text.bodyMedium),
+          Text('${hike.trailName} · ${hike.spotName}', style: text.bodyMedium),
           const SizedBox(height: 8),
           Text(
             hike.statsLine,

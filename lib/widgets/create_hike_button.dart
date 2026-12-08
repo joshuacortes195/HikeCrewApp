@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import '../screens/create_hike_screen.dart';
 
 // week 2: the round plus button on all hikes and my hikes, opens the create hike form
+// week 4: pass a label to get a wide button instead, used on the empty all hikes screen
 class CreateHikeButton extends StatelessWidget {
-  const CreateHikeButton({super.key, required this.onPublished});
+  const CreateHikeButton({super.key, required this.onPublished, this.label});
 
   final VoidCallback onPublished; // switches over to the my hikes tab
+  final String? label;
 
   // opens the form, and if a hike got published, jumps to my hikes and shows a quick message
   Future<void> _open(BuildContext context) async {
@@ -23,6 +25,14 @@ class CreateHikeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // week 4: the wide labeled version
+    if (label != null) {
+      return FilledButton.icon(
+        onPressed: () => _open(context),
+        icon: const Icon(Icons.add),
+        label: Text(label!),
+      );
+    }
     return IconButton.filled(
       onPressed: () => _open(context),
       iconSize: 30,

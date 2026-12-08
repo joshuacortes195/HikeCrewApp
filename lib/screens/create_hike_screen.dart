@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../data/weather_service.dart';
 import '../models/date_text.dart';
 import '../models/hike.dart';
-import '../providers/auth_provider.dart';
 import '../providers/hikes_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/cell_service_picker.dart';
@@ -25,8 +24,8 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
   final _formKey = GlobalKey<FormState>();
   final _title = TextEditingController();
   final _place = TextEditingController();
-  // week 3: the town we look up for the weather
-  final _town = TextEditingController();
+  // week 4: what the crew should know, shows under "The plan" on details
+  final _plan = TextEditingController();
   final _dateText = TextEditingController();
   final _timeText = TextEditingController();
   final _miles = TextEditingController();
@@ -51,7 +50,7 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
     for (final c in [
       _title,
       _place,
-      _town,
+      _plan,
       _dateText,
       _timeText,
       _miles,
@@ -94,35 +93,48 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
 
   // checks every box, and if it all looks good adds the hike and closes the form
   // week 3: looks up the town's coordinates first, if that fails the hike still publishes without weather
+  // week 4: saves to firestore, the provider makes you the host and first one going
   Future<void> _publish() async {
     if (!_formKey.currentState!.validate()) return;
-    final user = context.read<AuthProvider>().user!;
     final hikes = context.read<HikesProvider>();
     final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     setState(() => _publishing = true);
 
-    final town = _town.text.trim();
-    final spot = await WeatherService().findCoordinates(town);
+    final place = _place.text.trim();
+    final spot = await WeatherService().findCoordinates(place);
+    final plan = _plan.text.trim();
     final hike = Hike(
-      id: 'hike-${DateTime.now().millisecondsSinceEpoch}',
+      id: '', // firestore picks the id
+      hostId: hikes.userId ?? '',
+      hostName: hikes.userName,
       title: _title.text.trim(),
       trailName: _title.text.trim(),
-      location: town,
-      meetingSpot: _place.text.trim(),
+      location: place,
       dateTime: _when!,
       miles: double.parse(_miles.text.trim()),
       elevationGainFeet: int.parse(_feet.text.trim()),
       cellService: _service,
-      hostId: user.id,
-      hostName: user.name,
-      crewIds: [user.id], // you're the first one going
-      gear: const [],
-      planText: 'A new hike from the crew. Bring water, layers and good shoes.',
-      photoPath: 'assets/images/rock.jpg',
+      planText: plan.isEmpty
+          ? 'A new hike from the crew. Bring water, layers and good shoes.'
+          : plan,
+      participantIds: const [],
+      participantNames: const {},
       latitude: spot?.latitude,
       longitude: spot?.longitude,
     );
-    await hikes.addHike(hike);
+    final id = await hikes.addHike(hike);
+    if (!mounted) return;
+    // week 4: couldn't save, stay on the form so nothing typed is lost
+    if (id == null) {
+      setState(() => _publishing = false);
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Couldn\'t publish. Check your connection.'),
+        ),
+      );
+      return;
+    }
     navigator.pop(true);
   }
 
@@ -152,6 +164,7 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
             const SizedBox(height: 24),
 
             // title and meeting spot, both required
+            // week 4: the meeting spot is also what we look up for the weather now
             LabeledField(
               label: 'Hike title',
               controller: _title,
@@ -162,14 +175,6 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
               label: 'Meeting spot',
               controller: _place,
               validator: (v) => _required(v, 'Add where the crew should meet'),
-            ),
-            const SizedBox(height: 16),
-            // week 3: the town, used for the weather forecast
-            LabeledField(
-              label: 'Town or area',
-              controller: _town,
-              validator: (v) =>
-                  _required(v, 'Add the town so we can check the weather'),
             ),
             const SizedBox(height: 16),
 
@@ -198,6 +203,10 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
               selected: _service,
               onChanged: (picked) => setState(() => _service = picked),
             ),
+            const SizedBox(height: 24),
+
+            // week 4: the plan, optional, a friendly default fills in if it's left empty
+            LabeledField(label: 'The plan', controller: _plan, maxLines: 3),
             const SizedBox(height: 24),
 
             // lime difficulty card that updates as you type

@@ -2,17 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/gear_item.dart';
-import '../providers/hikes_provider.dart';
+import '../providers/gear_provider.dart';
 
 // week 2: one row on the shared checklist, the checkbox, the item name, who has it and the claim button
+// week 4: canClaim is false for people who haven't joined, firestore wouldn't let them anyway
 class GearRow extends StatelessWidget {
-  const GearRow({super.key, required this.hikeId, required this.item});
+  const GearRow({
+    super.key,
+    required this.hikeId,
+    required this.item,
+    required this.canClaim,
+  });
 
   final String hikeId;
   final GearItem item;
+  final bool canClaim;
 
   // the grey line under the name, like You · Packed, Maya · Not packed or Unclaimed
-  String _statusLine(int? userId) {
+  String _statusLine(String? userId) {
     if (!item.isClaimed) return 'Unclaimed';
     final who = item.canPack(userId)
         ? 'You'
@@ -20,11 +27,20 @@ class GearRow extends StatelessWidget {
     return '$who · ${item.packed ? 'Packed' : 'Not packed'}';
   }
 
+  // week 4: claims it and shows a message if someone beat you to it
+  Future<void> _claim(BuildContext context, GearProvider gear) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final problem = await gear.claim(hikeId, item.id);
+    if (problem != null) {
+      messenger.showSnackBar(SnackBar(content: Text(problem)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final provider = context.read<HikesProvider>();
+    final gear = context.read<GearProvider>();
     final text = Theme.of(context).textTheme;
-    final userId = provider.userId; // week 3: the signed in account
+    final userId = gear.userId; // week 3: the signed in account
     final mine = item.canPack(userId);
 
     return Padding(
@@ -34,9 +50,7 @@ class GearRow extends StatelessWidget {
           // only the person who claimed it can check it off, everyone else sees it greyed out
           Checkbox(
             value: item.packed,
-            onChanged: mine
-                ? (_) => provider.togglePacked(hikeId, item.id)
-                : null,
+            onChanged: mine ? (_) => gear.togglePacked(hikeId, item) : null,
           ),
           const SizedBox(width: 4),
 
@@ -51,22 +65,30 @@ class GearRow extends StatelessWidget {
               ],
             ),
           ),
-          _trailing(context, provider),
+          _trailing(context, gear),
         ],
       ),
     );
   }
 
   // right side of the row, a claim button if nobody has it, or "Claimed" if someone else hasn't packed it yet
-  Widget _trailing(BuildContext context, HikesProvider provider) {
+  // week 4: or unclaim on your own item before it's packed
+  Widget _trailing(BuildContext context, GearProvider gear) {
     if (!item.isClaimed) {
+      if (!canClaim) return const SizedBox.shrink();
       return OutlinedButton(
-        onPressed: () => provider.claimGear(hikeId, item.id),
+        onPressed: () => _claim(context, gear),
         style: OutlinedButton.styleFrom(minimumSize: const Size(80, 44)),
         child: const Text('Claim'),
       );
     }
-    if (!item.canPack(provider.userId) && !item.packed) {
+    if (item.canUnclaim(gear.userId)) {
+      return TextButton(
+        onPressed: () => gear.unclaim(hikeId, item),
+        child: const Text('Unclaim'),
+      );
+    }
+    if (!item.canPack(gear.userId) && !item.packed) {
       return Padding(
         padding: const EdgeInsets.only(right: 12),
         child: Text('Claimed', style: Theme.of(context).textTheme.bodySmall),
