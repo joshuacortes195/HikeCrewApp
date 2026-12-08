@@ -8,6 +8,7 @@ import 'data/user_repository.dart';
 import 'data/weather_repository.dart';
 import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
+import 'providers/chat_provider.dart';
 import 'providers/gear_provider.dart';
 import 'providers/hikes_provider.dart';
 import 'providers/weather_provider.dart';
@@ -40,6 +41,11 @@ Future<void> main() async {
           update: (_, auth, hikes, gear) => gear!
             ..setUser(auth.user)
             ..listenToAll(hikes.myHikeIds),
+        ),
+        // week 4: the crew chat on the open hike, follows the signed in person
+        ChangeNotifierProxyProvider<AuthProvider, ChatProvider>(
+          create: (_) => ChatProvider(FirestoreHikeRepository()),
+          update: (_, auth, chat) => chat!..setUser(auth.user),
         ),
         // week 4: the weather cards, open-meteo plus nws alerts
         ChangeNotifierProvider(

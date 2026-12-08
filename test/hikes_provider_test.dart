@@ -121,4 +121,48 @@ void main() {
     await settle();
     expect(provider.hikeById('griffith')!.participantNames['josh'], 'Josh C');
   });
+
+  // week 4: only the host can change or cancel a hike
+  test('only the host can edit or cancel', () async {
+    final edited = testHike(id: 'eagle-rock', title: 'New title');
+    expect(await provider.updateHike(edited), false);
+    expect(await provider.cancelHike('eagle-rock'), false);
+
+    provider.setUser(
+      AppUser(
+        id: 'maya',
+        name: 'Maya',
+        email: '',
+        bio: '',
+        createdAt: DateTime(2026),
+      ),
+    );
+    await settle();
+    expect(await provider.updateHike(edited), true);
+    await settle();
+    expect(provider.hikeById('eagle-rock')!.title, 'New title');
+    // editing keeps the crew as it was
+    expect(provider.hikeById('eagle-rock')!.participantIds, ['maya']);
+  });
+
+  // week 4: a cancelled hike leaves the lists
+  test('cancelled hikes leave all hikes and my hikes', () async {
+    await provider.joinHike('griffith');
+    await settle();
+    provider.setUser(
+      AppUser(
+        id: 'maya',
+        name: 'Maya',
+        email: '',
+        bio: '',
+        createdAt: DateTime(2026),
+      ),
+    );
+    await settle();
+    await provider.cancelHike('griffith');
+    await settle();
+    expect(provider.visibleHikes.map((h) => h.id), isNot(contains('griffith')));
+    expect(provider.hosting.map((h) => h.id), isNot(contains('griffith')));
+    expect(provider.hikeById('griffith')!.isCancelled, true);
+  });
 }
