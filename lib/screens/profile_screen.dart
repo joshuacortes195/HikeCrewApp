@@ -131,7 +131,7 @@ class ProfileScreen extends StatelessWidget {
             'Privacy',
             () => _info(context, 'Privacy', const [
               'Your name, bio and the hikes you host or join are shared with everyone signed in to HikeCrew, so the crew knows who\'s coming.',
-              'Chat messages and gear claims can be seen by anyone who opens the hike. Your bookmarks are only visible to you.',
+              'Gear claims can be seen by anyone who opens the hike. Your bookmarks are only visible to you.',
               'Your location is only used on your phone to sort hikes for the Near me chip. It is never saved or shared.',
             ]),
           ),
@@ -140,7 +140,7 @@ class ProfileScreen extends StatelessWidget {
             Icons.help_outline,
             'Help and support',
             () => _info(context, 'Help and support', const [
-              'Find a hike on All hikes and tap Join hike. Then claim gear on the Gear tab and say hi on the Chat tab.',
+              'Find a hike on All hikes and tap Join hike. Then claim the gear you\'re bringing on the Gear tab.',
               'Hosting? Tap + to plan a hike. Use Manage hike to change the plan or cancel it.',
               'Forgot your password? Log out, then tap Forgot password on the login screen.',
             ]),

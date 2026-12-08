@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import '../models/chat_message.dart';
 import '../models/gear_item.dart';
 import '../models/hike.dart';
 import 'hike_repository.dart';
@@ -17,7 +16,6 @@ class InMemoryHikeRepository implements HikeRepository {
 
   final Map<String, Hike> _hikes = {};
   final Map<String, List<GearItem>> _gear = {}; // hike id to its checklist
-  final Map<String, List<ChatMessage>> _messages = {}; // hike id to its chat
   final Map<String, Set<String>> _saved = {}; // user id to bookmarked hike ids
   final _changes = StreamController<void>.broadcast();
   int _nextId = 1;
@@ -151,38 +149,6 @@ class InMemoryHikeRepository implements HikeRepository {
   @override
   Future<void> removeGear(String hikeId, String gearId) async {
     _gear[hikeId]?.removeWhere((item) => item.id == gearId);
-    _changed();
-  }
-
-  // the chat, oldest first like the real one
-  @override
-  Stream<List<ChatMessage>> watchMessages(String hikeId) =>
-      _watch(() => [...?_messages[hikeId]]);
-
-  @override
-  Future<void> sendMessage(
-    String hikeId,
-    String authorId,
-    String authorName,
-    String text,
-  ) async {
-    _messages
-        .putIfAbsent(hikeId, () => [])
-        .add(
-          ChatMessage(
-            id: 'msg-${_nextId++}',
-            authorId: authorId,
-            authorName: authorName,
-            text: text,
-            createdAt: DateTime.now(),
-          ),
-        );
-    _changed();
-  }
-
-  @override
-  Future<void> deleteMessage(String hikeId, String messageId) async {
-    _messages[hikeId]?.removeWhere((m) => m.id == messageId);
     _changed();
   }
 

@@ -1,6 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../models/chat_message.dart';
 import '../models/gear_item.dart';
 import '../models/hike.dart';
 import 'hike_docs.dart';
@@ -15,8 +14,6 @@ class FirestoreHikeRepository implements HikeRepository {
       _db.collection('hikes');
   CollectionReference<Map<String, dynamic>> _gear(String hikeId) =>
       _hikes.doc(hikeId).collection('gear');
-  CollectionReference<Map<String, dynamic>> _messages(String hikeId) =>
-      _hikes.doc(hikeId).collection('messages');
   CollectionReference<Map<String, dynamic>> _saved(String userId) =>
       _db.collection('users').doc(userId).collection('saved');
 
@@ -141,43 +138,6 @@ class FirestoreHikeRepository implements HikeRepository {
   @override
   Future<void> removeGear(String hikeId, String gearId) {
     return _gear(hikeId).doc(gearId).delete();
-  }
-
-  // listens for new chat messages, newest 100 from the server then flipped so the newest sits at the bottom
-  @override
-  Stream<List<ChatMessage>> watchMessages(String hikeId) {
-    return _messages(hikeId)
-        .orderBy('createdAt', descending: true)
-        .limit(100)
-        .snapshots()
-        .map(
-          (snap) => [
-            for (final doc in snap.docs.reversed)
-              ChatMessage.fromMap(doc.id, doc.data()),
-          ],
-        );
-  }
-
-  // posts a message, the server stamps the time so everyone's clocks agree
-  @override
-  Future<void> sendMessage(
-    String hikeId,
-    String authorId,
-    String authorName,
-    String text,
-  ) {
-    return _messages(hikeId).add({
-      'authorId': authorId,
-      'authorName': authorName,
-      'text': text,
-      'createdAt': FieldValue.serverTimestamp(),
-    });
-  }
-
-  // deletes one message
-  @override
-  Future<void> deleteMessage(String hikeId, String messageId) {
-    return _messages(hikeId).doc(messageId).delete();
   }
 
   // listens to your bookmarks, the document ids are the hike ids

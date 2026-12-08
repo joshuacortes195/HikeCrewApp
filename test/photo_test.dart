@@ -65,7 +65,9 @@ void main() {
       enabled: true,
     );
     expect(photos.photoFor('peak'), isNull); // still loading
+    expect(photos.isLoading('peak'), true); // card says image loading
     await settle();
+    expect(photos.isLoading('peak'), false);
     final photo = photos.photoFor('peak')!;
     expect(photo.url, 'https://photos.example/abc.jpg');
     expect(photo.credit, 'Mark Yen');
@@ -73,7 +75,7 @@ void main() {
     expect(fake.detailsCalls, 1);
   });
 
-  test('no photos or a failed lookup falls back to the stock photo', () async {
+  test('no photos or a failed lookup says couldn\'t find image', () async {
     final none = PhotoProvider(
       PlacesService(client: _FakePlaces().client(hasPhotos: false)),
       enabled: true,
@@ -81,6 +83,7 @@ void main() {
     none.photoFor('lot');
     await settle();
     expect(none.photoFor('lot'), isNull);
+    expect(none.isLoading('lot'), false); // card says couldn't find image
 
     final fake = _FakePlaces();
     final broken = PhotoProvider(

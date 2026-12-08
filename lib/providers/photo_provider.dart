@@ -10,10 +10,10 @@ class PhotoProvider extends ChangeNotifier {
     : _enabled = enabled ?? _places.hasKey;
 
   final PlacesService _places;
-  final bool
-  _enabled; // off when there's no places key, the stock photos show instead
-  final Map<String, PlacePhoto?> _photos =
-      {}; // place id to its photo, null means it has none
+  // off when there's no places key, cards just say couldn't find image
+  final bool _enabled;
+  // place id to its photo, null means it has none
+  final Map<String, PlacePhoto?> _photos = {};
   final Set<String> _loading = {};
 
   // the photo for a place, or null while it loads, if it has none, or if places is off
@@ -24,6 +24,10 @@ class PhotoProvider extends ChangeNotifier {
     if (_loading.add(placeId)) _load(placeId);
     return null;
   }
+
+  // true while we're still waiting on places for this one, so the card can say image loading
+  bool isLoading(String? placeId) =>
+      _enabled && placeId != null && _loading.contains(placeId);
 
   // asks places once, a failure counts as no photo so it doesn't keep retrying
   Future<void> _load(String placeId) async {

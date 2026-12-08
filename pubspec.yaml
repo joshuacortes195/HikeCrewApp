@@ -26,7 +26,6 @@ dependencies:
   # week 4: the shared online database every phone reads and writes
   cloud_firestore: ^7.2.0
   # week 4: opens the meeting spot in the phone's maps app
-  url_launcher: ^6.3.3
   # week 4: the share button on hike details
   share_plus: ^13.3.1
   # week 4: finds the phone for the near me chip

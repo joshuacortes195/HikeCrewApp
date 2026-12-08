@@ -1,8 +1,8 @@
 # HikeCrew
 
-HikeCrew is a Flutter app for finding public group hikes and going with a crew. Anyone with the app can post a hike, and everyone else sees it right away. You can search and filter hikes, save the ones you like, sort them by how close they are, join a hike, split the gear with a shared checklist, chat with the crew, check the weather and any real weather alerts for the trailhead, and open the meeting spot in your maps app. Hosts can edit or cancel their hikes.
+HikeCrew is a Flutter app for finding public group hikes and going with a crew. Anyone with the app can post a hike, and everyone else sees it right away. You can search and filter hikes, save the ones you like, sort them by how close they are, join a hike, split the gear with a shared checklist, and check the weather and any real weather alerts for the trailhead. Hosts can edit or cancel their hikes.
 
-It runs on Firebase, so people on different phones see the same hikes, the same crew, the same checklist and the same chat, live.
+It runs on Firebase, so people on different phones see the same hikes, the same crew and the same checklist, live.
 
 This is my final project for my mobile app class, built over 4 weeks. Each week has its own section below so you can see what got added when. In the code, comments that start with `week 2:`, `week 3:` or `week 4:` mark the parts added in those weeks, and anything without a week tag is from week 1.
 
@@ -83,7 +83,7 @@ The app went from one phone to everyone.
   - Forgot password really emails a reset link
   - Edit profile saves your users document and updates your name on every hike you're in
 - **Cloud Firestore** for everything else, all live
-  - Hikes, crews, gear, chat and bookmarks update on every phone within a second or two, no refreshing
+  - Hikes, crews, gear and bookmarks update on every phone within a second or two, no refreshing
   - Joining and leaving only add or remove your own spot, so two people joining at once can't undo each other
   - Claiming gear runs in a Firestore transaction, so two people can't claim the same item
   - The app starts empty. All hikes and My hikes have friendly empty states that point you to Create hike
@@ -93,12 +93,11 @@ The app went from one phone to everyone.
   - There's no separate title anymore. You pick the trail or peak (like Mt Rubidoux) and that's the hike's name
   - Both boxes on Create hike and Manage hike search as you type (about 300 ms after you stop) and show matches under the box
   - Picking a trail looks up the 3 closest parking lots with a Places nearby search, makes the nearest one the meeting spot, and shows the others as chips you can tap
-  - Then it fills in the miles and climb for you: walking directions from the meeting spot to the trail come from OpenStreetMap's free routing server, the heights along the way come from Open-Meteo, and the app doubles the walk for a round trip and adds up the climbs. The height data is coarse, so it's smoothed and wiggles under 10 m are ignored. For Mt Rubidoux it gives 2.8 mi and 486 ft. A note under the boxes says the numbers were filled in, and the host can change them
+  - Then it fills in the miles and climb for you: walking directions from the meeting spot to the trail come from OpenStreetMap's free routing server, the heights along the way come from Open-Meteo, and the app doubles the walk for a round trip and adds up the climbs. The height data is coarse, so it's smoothed and wiggles under 10 m are ignored. For Mt Rubidoux it gives 2.8 mi and 486 ft. A plain text note under the boxes says the miles and elevation may be wrong and to change them if you know the actual distance
   - One session token covers the typing and the pick, so Google bills it as one search
   - Picking a place gets only its id, name, address and coordinates, which keeps it in the cheapest tier
-  - If Places is down or there's no key, you can still type a plain spot. The form says weather and maps won't be available for it
-  - View meeting spot opens the phone's maps app at the place
-  - Hike photos are real Google Places photos of the trail (or of the meeting spot for hikes saved before trails had ids), with the photographer's name on the photo like Google asks. Photo links expire, so only the place id is saved and the photo is looked up once each time the app opens. With no key or no photo, the stock photos show instead
+  - If Places is down or there's no key, you can still type a plain spot. The form says weather won't be available for it
+  - Hike photos are real Google Places photos of the trail (or of the meeting spot for hikes saved before trails had ids), with the photographer's name on the photo like Google asks. Photo links expire, so only the place id is saved and the photo is looked up once each time the app opens. While a photo loads the box just says "Image loading", and with no key or no photo it says "Couldn't find image". There are no stock hike photos anymore
 - **Weather from two APIs**
   - Open-Meteo still gives the forecast numbers
   - The US National Weather Service (api.weather.gov) gives real active alerts for the trailhead, shown with the event and severity. Tap one to read the headline
@@ -112,7 +111,6 @@ The app went from one phone to everyone.
   - The host can remove any gear item. Everyone else can remove items they added that nobody has claimed yet
 - **People**
   - Who's going on Hike details, by name, with the host marked
-  - A Chat tab next to Details and Gear. The crew can read and send messages live, newest at the bottom, with names and times, and delete their own. The host can delete any message. People who haven't joined see "Join the hike to chat". The newest 100 messages load
   - Unclaim gear you haven't packed yet
 - **Phone features**
   - Share on Hike details sends a plain text summary (title, date and time, place, address, distance and gain)
@@ -157,26 +155,22 @@ hikes/{hikeId}
 
 hikes/{hikeId}/gear/{gearId}
   name, addedById, claimedById, claimedByName, packed, createdAt
-
-hikes/{hikeId}/messages/{messageId}
-  authorId, authorName, text, createdAt
 ```
 
 Difficulty isn't stored. It's worked out from miles and elevation gain every time.
 
-No composite indexes are needed. The hikes list is filtered and sorted on the phone, and the gear and chat queries only order by one field, which Firestore indexes on its own.
+No composite indexes are needed. The hikes list is filtered and sorted on the phone, and the gear query only orders by one field, which Firestore indexes on its own.
 
 ### Security rules
 
 `firestore.rules` is in the repo root:
 
-- Anyone signed in can read hikes, gear, messages and profiles
+- Anyone signed in can read hikes, gear and profiles
 - You can only create or edit your own profile, and only you can see or change your bookmarks
 - A new hike has to list you as the host and the only person going
 - Only the host can edit or cancel a hike, and the host can't change who's going
 - Anyone can join or leave, but only by adding or removing their own uid and name. Nobody can join a cancelled hike, and the host can't leave
 - Gear: the crew can add unclaimed items. You can claim an unclaimed item or unclaim your own, only the person bringing an item can check it off, and only the host or the person who added an unclaimed item can delete it
-- Chat: the crew can post as themselves, and the author or the host can delete. Messages can't be edited
 
 ## Setup
 
@@ -250,11 +244,10 @@ The tests don't need internet or Firebase. They cover:
 - Join and leave, using the in memory repository (only your own spot changes, the host can't leave, cancelled hikes can't be joined)
 - Gear claim, pack, unclaim and remove rules, including claiming something someone else already has
 - Manage hike and cancel hike are host only, and cancelled hikes leave the lists
-- The crew chat
 - The difficulty rule, the search filter and the Saved chip
 - Turning a hike into a Firestore document and back
-- Google Places autocomplete, details and nearby search parsing, the session token and the maps link
-- Place photos: reading the photo and its credit, the trail photo winning over the meeting spot's, one lookup per place, and falling back to the stock photo
+- Google Places autocomplete, details and nearby search parsing and the session token
+- Place photos: reading the photo and its credit, the trail photo winning over the meeting spot's, one lookup per place, and the image loading and couldn't find image states
 - Picking a trail: closest parking becomes the meeting spot, the round trip miles, the climb math (with real bumpy Mt Rubidoux height data), and what happens with no parking or no walking route
 - Open-Meteo and NWS parsing, the GO, CHECK and ALERT rules, and the weather repository with a fake internet (alerts, the NWS backup forecast, and spots outside the US)
 - Near me distance sorting and the share text
@@ -267,13 +260,13 @@ lib/
   main.dart          starts Firebase and sets up the providers
   firebase_options.dart   made by flutterfire configure
   theme/             colors, fonts and widget styles
-  models/            Hike, GearItem, AppUser, ChatMessage, plus the parsing and rules for
+  models/            Hike, GearItem, AppUser, plus the parsing and rules for
                      places, weather, alerts, search, distance and sharing (no network code)
   data/              Firebase Auth, the Firestore repository, the in memory test repository,
                      and the Places, Open-Meteo, NWS and location services
-  providers/         app state: auth, hikes, gear, chat, weather, place search and near me
+  providers/         app state: auth, hikes, gear, weather, photos, place search and near me
   screens/           full screens
-  widgets/           pieces of screens, like the hike card, gear tab and chat tab
+  widgets/           pieces of screens, like the hike card, gear tab and weather card
 test/                unit tests with saved API answers and the in memory repository
 firestore.rules      the Firestore security rules
 env.example.json     the shape of env.json with an empty key
@@ -288,6 +281,5 @@ env.example.json     the shape of env.json with an empty key
 - **firebase_core** to connect to Firebase
 - **firebase_auth** for email and password accounts
 - **cloud_firestore** for the shared live database
-- **url_launcher** to open the meeting spot in the maps app
 - **share_plus** for the share button on Hike details
 - **geolocator** for the Near me chip's location and permission prompts

@@ -5,8 +5,8 @@ import '../models/hike.dart';
 import '../providers/photo_provider.dart';
 import '../theme/app_theme.dart';
 
-// week 4: a hike's photo, the real google places photo of the trail when there is one
-// the stock photo shows while it loads, if there's none, or if it fails
+// week 4: a hike's photo, the real google places photo of the trail
+// says image loading while it comes in, and couldn't find image if there isn't one
 class HikePhoto extends StatelessWidget {
   const HikePhoto({
     super.key,
@@ -25,14 +25,11 @@ class HikePhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final photo = context.watch<PhotoProvider>().photoFor(hike.photoPlaceId);
-    final stock = Image.asset(
-      hike.photoPath,
-      height: height,
-      width: width,
-      fit: BoxFit.cover,
-      excludeFromSemantics: true,
-    );
+    final photos = context.watch<PhotoProvider>();
+    // asking for the photo starts the lookup, so this goes before the loading check
+    final photo = photos.photoFor(hike.photoPlaceId);
+    final loading = _message(context, 'Image loading');
+    final missing = _message(context, 'Couldn\'t find image');
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
@@ -40,18 +37,18 @@ class HikePhoto extends StatelessWidget {
         height: height,
         width: width,
         child: photo == null
-            ? stock
+            ? (photos.isLoading(hike.photoPlaceId) ? loading : missing)
             : Stack(
                 fit: StackFit.expand,
                 children: [
-                  // the real photo, the stock one stays until it's downloaded
+                  // the real photo, says image loading until it's downloaded
                   Image.network(
                     photo.url,
                     fit: BoxFit.cover,
                     excludeFromSemantics: true,
                     frameBuilder: (context, child, frame, _) =>
-                        frame == null ? stock : child,
-                    errorBuilder: (context, error, stack) => stock,
+                        frame == null ? loading : child,
+                    errorBuilder: (context, error, stack) => missing,
                   ),
                   // who took it, google asks apps to show this with every photo
                   if (showCredit && photo.credit.isNotEmpty)
@@ -62,6 +59,21 @@ class HikePhoto extends StatelessWidget {
                     ),
                 ],
               ),
+      ),
+    );
+  }
+
+  // plain box with just a line of text in the middle, no pictures
+  Widget _message(BuildContext context, String message) {
+    return Container(
+      color: AppColors.border,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.all(6),
+      child: Text(
+        message,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodySmall
+            ?.copyWith(color: AppColors.darkGreen),
       ),
     );
   }

@@ -44,7 +44,7 @@ service cloud.firestore {
       function namesChanged() {
         return after().participantNames.diff(before().participantNames).affectedKeys();
       }
-      // the hike document, used by the gear and chat rules
+      // the hike document, used by the gear rules
       function hike() {
         return get(/databases/$(database)/documents/hikes/$(hikeId)).data;
       }
@@ -136,23 +136,6 @@ service cloud.firestore {
         allow delete: if signedIn()
           && (isHost()
             || (resource.data.addedById == me() && resource.data.claimedById == null));
-      }
-
-      // the crew chat
-      match /messages/{messageId} {
-        allow read: if signedIn();
-        // the crew can post as themselves, stamped with the server's time
-        allow create: if signedIn() && inCrew()
-          && request.resource.data.authorId == me()
-          && request.resource.data.text is string
-          && request.resource.data.text.size() > 0
-          && request.resource.data.text.size() <= 1000
-          && request.resource.data.createdAt == request.time;
-        // messages can't be edited
-        allow update: if false;
-        // the author or the host can delete one
-        allow delete: if signedIn()
-          && (resource.data.authorId == me() || isHost());
       }
     }
   }

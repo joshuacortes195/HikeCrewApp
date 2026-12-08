@@ -30,9 +30,6 @@ Difficulty difficultyFor(double miles, int elevationGainFeet) {
   return Difficulty.moderate;
 }
 
-// the two trail photos, each hike gets one picked from its id
-const _photos = ['assets/images/rock.jpg', 'assets/images/forest.jpg'];
-
 // one group hike, everything a hike card and the details screen need to show
 // week 4: matches the hikes/{hikeId} document in firestore, the gear lives in its own collection now
 class Hike {
@@ -118,9 +115,6 @@ class Hike {
 
   // week 4: which place's photo to show, the trail's if we have it, otherwise the meeting spot's
   String? get photoPlaceId => trailPlaceId ?? placeId;
-
-  // week 4: same stock photo every time for the same hike, used when there's no place photo
-  String get photoPath => _photos[id.codeUnits.fold(0, (a, b) => a + b) % 2];
 
   // miles for the cards and details stats, shows 4.6 as 4.6 and 5.0 as 5
   String get milesText =>

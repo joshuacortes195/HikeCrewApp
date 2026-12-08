@@ -4,12 +4,9 @@ import 'package:share_plus/share_plus.dart';
 
 import '../models/hike.dart';
 import '../models/share_text.dart';
-import '../providers/chat_provider.dart';
 import '../providers/gear_provider.dart';
 import '../providers/hikes_provider.dart';
 import '../theme/app_theme.dart';
-import '../widgets/chat_composer.dart';
-import '../widgets/chat_tab.dart';
 import '../widgets/details_tab.dart';
 import '../widgets/gear_tab.dart';
 import '../widgets/join_hike_button.dart';
@@ -35,11 +32,7 @@ class HikeDetailsScreen extends StatefulWidget {
 class _HikeDetailsScreenState extends State<HikeDetailsScreen>
     with SingleTickerProviderStateMixin {
   // week 2: runs the details and gear tabs under the title
-  // week 4: plus the chat tab
-  late final TabController _tabs = TabController(length: 3, vsync: this);
-  // week 4: scrolls down to the newest chat message
-  final _scroll = ScrollController();
-  int _seenMessages = 0;
+  late final TabController _tabs = TabController(length: 2, vsync: this);
 
   // week 2: redraws the screen when you switch tabs so the right content shows
   @override
@@ -48,32 +41,13 @@ class _HikeDetailsScreenState extends State<HikeDetailsScreen>
     _tabs.addListener(() => setState(() {}));
     // week 4: starts listening to this hike's checklist so the gear tab is ready
     context.read<GearProvider>().listenTo(widget.hike.id);
-    // week 4: and to its chat
-    context.read<ChatProvider>().open(widget.hike.id);
   }
 
   // week 2: cleans up the tabs when you leave the screen
   @override
   void dispose() {
     _tabs.dispose();
-    _scroll.dispose();
     super.dispose();
-  }
-
-  // week 4: on the chat tab, jumps to the bottom when a new message shows up
-  void _followChat() {
-    final count = context.watch<ChatProvider>().messages?.length ?? 0;
-    if (_tabs.index != 2 || count == _seenMessages) return;
-    _seenMessages = count;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scroll.hasClients) {
-        _scroll.animateTo(
-          _scroll.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOut,
-        );
-      }
-    });
   }
 
   @override
@@ -82,10 +56,7 @@ class _HikeDetailsScreenState extends State<HikeDetailsScreen>
     final hikes = context.watch<HikesProvider>();
     final hike = hikes.hikeById(widget.hike.id) ?? widget.hike;
     final hostName = hike.hostName; // week 4: saved on the hike document
-    final inCrew =
-        hike.isJoinedBy(hikes.userId) || hike.isHostedBy(hikes.userId);
     final text = Theme.of(context).textTheme;
-    _followChat();
 
     return Scaffold(
       // top bar with the back arrow and "Hike details"
@@ -103,7 +74,6 @@ class _HikeDetailsScreenState extends State<HikeDetailsScreen>
         ],
       ),
       body: ListView(
-        controller: _scroll,
         children: [
           // big photo at the top with the difficulty pill in the bottom left
           // week 4: and a cancelled pill next to it if the host cancelled
@@ -145,13 +115,12 @@ class _HikeDetailsScreenState extends State<HikeDetailsScreen>
                 ),
                 const SizedBox(height: 20),
 
-                // details, gear and chat tabs under the host line
+                // details and gear tabs under the host line
                 TabBar(
                   controller: _tabs,
                   tabs: const [
                     Tab(text: 'Details'),
                     Tab(text: 'Gear'),
-                    Tab(text: 'Chat'),
                   ],
                 ),
                 const SizedBox(height: 24),
@@ -159,10 +128,11 @@ class _HikeDetailsScreenState extends State<HikeDetailsScreen>
                 // everything under the tabs, swaps when you tap a tab
                 if (_tabs.index == 0)
                   DetailsTab(hike: hike)
-                else if (_tabs.index == 1)
-                  GearTab(hike: hike, onBackToDetails: () => _tabs.animateTo(0))
                 else
-                  ChatTab(hike: hike, inCrew: inCrew),
+                  GearTab(
+                    hike: hike,
+                    onBackToDetails: () => _tabs.animateTo(0),
+                  ),
               ],
             ),
           ),
@@ -170,7 +140,6 @@ class _HikeDetailsScreenState extends State<HikeDetailsScreen>
       ),
 
       // week 2: join, leave or you are hosting button stuck to the bottom of the screen
-      // week 4: on the chat tab the crew gets the message box there instead
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(
@@ -179,9 +148,7 @@ class _HikeDetailsScreenState extends State<HikeDetailsScreen>
             20,
             12 + MediaQuery.viewInsetsOf(context).bottom,
           ),
-          child: _tabs.index == 2 && inCrew && !hike.isCancelled
-              ? const ChatComposer()
-              : JoinHikeButton(hike: hike),
+          child: JoinHikeButton(hike: hike),
         ),
       ),
     );

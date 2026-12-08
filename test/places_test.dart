@@ -1,10 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hike_crew/models/maps_link.dart';
 import 'package:hike_crew/models/place.dart';
-
-import 'test_hikes.dart';
 
 // week 4: saved copies of google places answers, shaped like the ones in their docs, so no internet is needed
 const _autocompleteAnswer = {
@@ -86,22 +83,6 @@ void main() {
 
     test('every new session gets a different token', () {
       expect(newSessionToken(), isNot(newSessionToken()));
-    });
-  });
-
-  group('maps link', () {
-    test('uses the coordinates and place id when we have them', () {
-      final link = mapsLink(
-        testHike(placeId: 'ChIJ-trippet', lat: 34.0934, lng: -118.5866),
-      );
-      expect(link.queryParameters['query'], '34.0934,-118.5866');
-      expect(link.queryParameters['query_place_id'], 'ChIJ-trippet');
-    });
-
-    test('searches the typed spot when there are no coordinates', () {
-      final link = mapsLink(testHike(location: 'Trailhead lot'));
-      expect(link.queryParameters['query'], 'Trailhead lot');
-      expect(link.queryParameters.containsKey('query_place_id'), false);
     });
   });
 }
