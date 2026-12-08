@@ -15,6 +15,9 @@ Hike testHike({
   List<String> crew = const ['maya'],
   DateTime? when,
   HikeStatus status = HikeStatus.active,
+  String? placeId,
+  double? lat,
+  double? lng,
 }) {
   return Hike(
     id: id,
@@ -33,6 +36,9 @@ Hike testHike({
     participantIds: crew,
     participantNames: {for (final id in crew) id: id},
     status: status,
+    placeId: placeId,
+    latitude: lat,
+    longitude: lng,
   );
 }
 

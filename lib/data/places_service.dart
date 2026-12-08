@@ -1,0 +1,61 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import '../models/place.dart';
+
+// week 4: talks to the google places api (new) over the internet
+// the key comes from env.json at build time, so it never sits in the code or the repo
+class PlacesService {
+  PlacesService({http.Client? client}) : _client = client ?? http.Client();
+
+  final http.Client _client;
+  static const _key = String.fromEnvironment('PLACES_API_KEY');
+  static const _timeout = Duration(seconds: 10);
+
+  // false when the app was run without env.json, then the form falls back to plain typing
+  bool get hasKey => _key.isNotEmpty;
+
+  // asks places for matching locations as you type
+  Future<List<PlaceSuggestion>> autocomplete(String input, String token) async {
+    final response = await _client
+        .post(
+          Uri.https('places.googleapis.com', '/v1/places:autocomplete'),
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Goog-Api-Key': _key,
+            // only the parts of each suggestion we show, keeps the answer small
+            'X-Goog-FieldMask':
+                'suggestions.placePrediction.placeId,'
+                'suggestions.placePrediction.text.text,'
+                'suggestions.placePrediction.structuredFormat',
+          },
+          body: jsonEncode({'input': input, 'sessionToken': token}),
+        )
+        .timeout(_timeout);
+    if (response.statusCode != 200) {
+      throw Exception('places autocomplete failed');
+    }
+    return PlaceSuggestion.listFromJson(jsonDecode(response.body));
+  }
+
+  // gets the name, address and coordinates for the place that was picked
+  // the field mask asks for only those four fields so the request stays in the cheapest price tier
+  Future<PlaceDetails> details(String placeId, String token) async {
+    final response = await _client
+        .get(
+          Uri.https('places.googleapis.com', '/v1/places/$placeId', {
+            'sessionToken': token,
+          }),
+          headers: {
+            'X-Goog-Api-Key': _key,
+            'X-Goog-FieldMask': 'id,displayName,formattedAddress,location',
+          },
+        )
+        .timeout(_timeout);
+    if (response.statusCode != 200) {
+      throw Exception('place details failed');
+    }
+    return PlaceDetails.fromJson(jsonDecode(response.body));
+  }
+}

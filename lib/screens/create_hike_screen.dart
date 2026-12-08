@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../data/weather_service.dart';
+import '../data/places_service.dart';
 import '../models/date_text.dart';
 import '../models/hike.dart';
 import '../providers/hikes_provider.dart';
+import '../providers/place_search_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/cell_service_picker.dart';
 import '../widgets/date_time_fields.dart';
 import '../widgets/difficulty_card.dart';
 import '../widgets/distance_fields.dart';
 import '../widgets/labeled_field.dart';
+import '../widgets/place_search_field.dart';
 
 // week 2: create hike form, opens from the plus button on all hikes and my hikes
 class CreateHikeScreen extends StatefulWidget {
@@ -35,6 +37,8 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
   TimeOfDay? _time;
   CellService _service = CellService.limited;
   bool _publishing = false; // week 3: true while we look up the place and save
+  // week 4: runs the google places search under the meeting spot box
+  final _search = PlaceSearchProvider(PlacesService());
 
   // redraws the difficulty pill every time you type in miles or gain
   @override
@@ -58,6 +62,7 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
     ]) {
       c.dispose();
     }
+    _search.dispose();
     super.dispose();
   }
 
@@ -94,6 +99,7 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
   // checks every box, and if it all looks good adds the hike and closes the form
   // week 3: looks up the town's coordinates first, if that fails the hike still publishes without weather
   // week 4: saves to firestore, the provider makes you the host and first one going
+  // the place picked from google places brings its name, address and coordinates, a typed spot has none
   Future<void> _publish() async {
     if (!_formKey.currentState!.validate()) return;
     final hikes = context.read<HikesProvider>();
@@ -101,8 +107,7 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _publishing = true);
 
-    final place = _place.text.trim();
-    final spot = await WeatherService().findCoordinates(place);
+    final spot = _search.picked;
     final plan = _plan.text.trim();
     final hike = Hike(
       id: '', // firestore picks the id
@@ -110,7 +115,7 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
       hostName: hikes.userName,
       title: _title.text.trim(),
       trailName: _title.text.trim(),
-      location: place,
+      location: _place.text.trim(),
       dateTime: _when!,
       miles: double.parse(_miles.text.trim()),
       elevationGainFeet: int.parse(_feet.text.trim()),
@@ -120,6 +125,9 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
           : plan,
       participantIds: const [],
       participantNames: const {},
+      placeId: spot?.placeId,
+      placeName: spot?.name ?? '',
+      formattedAddress: spot?.address ?? '',
       latitude: spot?.latitude,
       longitude: spot?.longitude,
     );
@@ -164,17 +172,16 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
             const SizedBox(height: 24),
 
             // title and meeting spot, both required
-            // week 4: the meeting spot is also what we look up for the weather now
             LabeledField(
               label: 'Hike title',
               controller: _title,
               validator: (v) => _required(v, 'Give your hike a title'),
             ),
             const SizedBox(height: 16),
-            LabeledField(
-              label: 'Meeting spot',
-              controller: _place,
-              validator: (v) => _required(v, 'Add where the crew should meet'),
+            // week 4: the meeting spot is a google places search now
+            ChangeNotifierProvider.value(
+              value: _search,
+              child: PlaceSearchField(controller: _place),
             ),
             const SizedBox(height: 16),
 
