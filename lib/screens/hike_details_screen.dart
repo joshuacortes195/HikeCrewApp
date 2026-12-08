@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../models/hike.dart';
+import '../models/share_text.dart';
 import '../providers/chat_provider.dart';
 import '../providers/gear_provider.dart';
 import '../providers/hikes_provider.dart';
@@ -86,7 +88,19 @@ class _HikeDetailsScreenState extends State<HikeDetailsScreen>
 
     return Scaffold(
       // top bar with the back arrow and "Hike details"
-      appBar: AppBar(title: const Text('Hike details')),
+      // week 4: and the share button, sends a plain text summary to any app
+      appBar: AppBar(
+        title: const Text('Hike details'),
+        actions: [
+          IconButton(
+            onPressed: () => SharePlus.instance.share(
+              ShareParams(text: shareText(hike), subject: hike.title),
+            ),
+            tooltip: 'Share hike',
+            icon: const Icon(Icons.share_outlined),
+          ),
+        ],
+      ),
       body: ListView(
         controller: _scroll,
         children: [
