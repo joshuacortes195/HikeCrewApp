@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- week 4: android 12 and newer draw their own launch screen, this makes it cream with the mountain mark -->
+<resources>
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowSplashScreenBackground">@color/hikecrew_cream</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_mountain</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/hikecrew_cream</item>
+    </style>
+    <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">?android:colorBackground</item>
+    </style>
+</resources>

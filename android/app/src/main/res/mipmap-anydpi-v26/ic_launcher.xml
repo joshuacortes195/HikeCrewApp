@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- week 4: the app icon, the mountain mark on a cream background -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/hikecrew_cream" />
+    <foreground android:drawable="@drawable/ic_mountain" />
+    <monochrome android:drawable="@drawable/ic_mountain" />
+</adaptive-icon>

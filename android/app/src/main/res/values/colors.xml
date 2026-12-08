@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- week 4: the app's theme colors for the icon and launch screen, same values as AppColors in app_theme.dart -->
+<resources>
+    <color name="hikecrew_cream">#F7F5EF</color>
+    <color name="hikecrew_green">#183C31</color>
+    <color name="hikecrew_lime">#DDECB5</color>
+    <color name="hikecrew_orange">#B8481B</color>
+</resources>
