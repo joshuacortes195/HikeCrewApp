@@ -1,6 +1,6 @@
 import 'forecast.dart';
 
-// week 4: the weather for the hike, the same shape whether it came from open-meteo or the national weather service
+// week 4: the weather for the hike in the shape the weather card uses, from the national weather service
 class Conditions {
   const Conditions({
     required this.tempF,

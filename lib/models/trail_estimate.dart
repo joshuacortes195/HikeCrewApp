@@ -1,11 +1,11 @@
 import 'dart:math';
 
 // week 4: turns a walking route and its elevations into the miles and feet for the create hike form
-// the route comes from openstreetmap walking directions and the heights from open-meteo
+// the route comes from google's routes api and the heights from google's elevation api
 
 // how far apart the meeting spot and trail can be before the guess stops making sense
 const maxOneWayMeters = 25000.0;
-// open-meteo takes up to 100 points in one elevation request
+// how many heights we ask for, one elevation request covers them all
 const maxElevationPoints = 100;
 
 // the guess itself, a round trip from the meeting spot to the trail and back
@@ -26,14 +26,18 @@ class WalkingRoute {
   final double meters;
   final List<List<double>> points;
 
-  // reads the first route out of the walking directions answer, null if there isn't one
+  // reads the first route out of the routes api answer, null if there isn't one
+  // google sends back an empty answer when it can't find a walking route
   static WalkingRoute? fromJson(Map<String, dynamic> json) {
     final routes = json['routes'] as List? ?? [];
-    if (json['code'] != 'Ok' || routes.isEmpty) return null;
+    if (routes.isEmpty) return null;
     final route = routes.first as Map;
-    final coords = (route['geometry'] as Map?)?['coordinates'] as List? ?? [];
+    final line = (route['polyline'] as Map?)?['geoJsonLinestring'] as Map?;
+    final coords = line?['coordinates'] as List? ?? [];
+    final meters = route['distanceMeters'] as num?;
+    if (meters == null || coords.isEmpty) return null;
     return WalkingRoute(
-      meters: (route['distance'] as num).toDouble(),
+      meters: meters.toDouble(),
       // the answer lists points as [lng, lat], we flip them to [lat, lng]
       points: [
         for (final c in coords)
@@ -55,7 +59,7 @@ List<List<double>> samplePoints(
   ];
 }
 
-// the height data is coarse, so a winding path jumps up and down between grid squares
+// height data has some noise, so a winding path can jump up and down a little
 // we smooth it out and ignore wiggles smaller than this before adding up the climbs
 const minClimbMeters = 10.0;
 
@@ -101,8 +105,9 @@ TrailEstimate? estimateFrom(WalkingRoute route, List<double> elevationsMeters) {
   );
 }
 
-// reads the heights out of open-meteo's elevation answer
+// reads the heights out of google's elevation answer, throws if google said no
 List<double> elevationsFromJson(Map<String, dynamic> json) {
-  final list = json['elevation'] as List? ?? [];
-  return [for (final e in list) (e as num).toDouble()];
+  if (json['status'] != 'OK') throw Exception('elevation ${json['status']}');
+  final results = json['results'] as List? ?? [];
+  return [for (final r in results) ((r as Map)['elevation'] as num).toDouble()];
 }

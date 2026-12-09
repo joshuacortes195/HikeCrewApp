@@ -9,8 +9,8 @@ import '../theme/app_theme.dart';
 import 'pill_label.dart';
 import 'weather_alerts.dart';
 
-// week 3: the weather card on the hike details tab, the real forecast for the hike day from open-meteo
-// week 4: plus real alerts from the national weather service, and nws as a backup forecast
+// week 3: the weather card on the hike details tab, the real forecast for the hike day
+// week 4: the forecast and real alerts both come from the national weather service now
 class WeatherCard extends StatefulWidget {
   const WeatherCard({super.key, required this.hike});
 

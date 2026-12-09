@@ -11,7 +11,7 @@ Conditions _conditions({int rain = 10, double wind = 5, double temp = 70}) {
     summary: 'Sunny',
     detailLine: '',
     check: weatherCheck(rainChance: rain, windMph: wind, highF: temp),
-    source: 'Open-Meteo',
+    source: 'National Weather Service',
   );
 }
 

@@ -49,7 +49,7 @@ Future<void> main() async {
         ChangeNotifierProvider(
           create: (_) => NearMeProvider(LocationService()),
         ),
-        // week 4: the weather cards, open-meteo plus nws alerts
+        // week 4: the weather cards, forecast and alerts from the national weather service
         // week 4: google places photos for the hike cards
         ChangeNotifierProvider(create: (_) => PhotoProvider(PlacesService())),
         ChangeNotifierProvider(

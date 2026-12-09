@@ -93,15 +93,14 @@ The app went from one phone to everyone.
   - There's no separate title anymore. You pick the trail or peak (like Mt Rubidoux) and that's the hike's name
   - Both boxes on Create hike and Manage hike search as you type (about 300 ms after you stop) and show matches under the box
   - Picking a trail looks up the 3 closest parking lots with a Places nearby search, makes the nearest one the meeting spot, and shows the others as chips you can tap
-  - Then it fills in the miles and climb for you: walking directions from the meeting spot to the trail come from OpenStreetMap's free routing server, the heights along the way come from Open-Meteo, and the app doubles the walk for a round trip and adds up the climbs. The height data is coarse, so it's smoothed and wiggles under 10 m are ignored. For Mt Rubidoux it gives 2.8 mi and 486 ft. A plain text note under the boxes says the miles and elevation may be wrong and to change them if you know the actual distance
+  - Then it fills in the miles and climb for you: walking directions from the meeting spot to the trail come from Google's Routes API, the heights at up to 100 points along the way come from Google's Elevation API (both on the same key as Places), and the app doubles the walk for a round trip and adds up the climbs. Heights are smoothed and wiggles under 10 m are ignored. A plain text note under the boxes says the miles and elevation may be wrong and to change them if you know the actual distance
   - One session token covers the typing and the pick, so Google bills it as one search
   - Picking a place gets only its id, name, address and coordinates, which keeps it in the cheapest tier
   - If Places is down or there's no key, you can still type a plain spot. The form says weather won't be available for it
   - Hike photos are real Google Places photos of the trail (or of the meeting spot for hikes saved before trails had ids), with the photographer's name on the photo like Google asks. Photo links expire, so only the place id is saved and the photo is looked up once each time the app opens. While a photo loads the box just says "Image loading", and with no key or no photo it says "Couldn't find image". There are no stock hike photos anymore
-- **Weather from two APIs**
-  - Open-Meteo still gives the forecast numbers
-  - The US National Weather Service (api.weather.gov) gives real active alerts for the trailhead, shown with the event and severity. Tap one to read the headline
-  - If Open-Meteo fails, the NWS hourly forecast for the hike's start time is used instead
+- **Weather from the National Weather Service only**
+  - Open-Meteo is gone. The US National Weather Service (api.weather.gov) gives the hourly forecast for the hike's start time and the real active alerts for the trailhead, shown with the event and severity. Tap one to read the headline
+  - The NWS hourly forecast reaches about a week out, so hikes more than 6 days away say "Forecast available closer to the hike". NWS only covers the US, so a trail anywhere else says it couldn't load the forecast
   - Status pill: **ALERT** plus the event if there's an active alert, **CHECK** plus the main reason if conditions are rough, **GO · No weather alerts** if conditions are good and NWS answered
   - Good conditions mean rain chance under 40%, wind under 25 mph and a temperature from 40 to 95 °F
   - Outside the US, or if NWS doesn't answer, the card shows the conditions with a note that alert data isn't available. It never says "no alerts" unless NWS actually checked
@@ -126,7 +125,7 @@ The app went from one phone to everyone.
 Screens never call Firebase or the web APIs directly. Each screen reads a **provider**, the provider calls a **repository or service**, and the raw JSON is read by small **model** classes that have no Flutter or network code in them, so they're easy to test.
 
 ```
-screens and widgets  ->  providers  ->  repositories and services  ->  Firebase / Places / Open-Meteo / NWS
+screens and widgets  ->  providers  ->  repositories and services  ->  Firebase / Google Places, Routes and Elevation / NWS
                                      \->  models (parsing and rules)
 ```
 
@@ -201,9 +200,9 @@ firebase deploy --only firestore:rules
 ### 2. Google Places key
 
 1. In [console.cloud.google.com](https://console.cloud.google.com), pick the same project and link a billing account (Places needs one, the free monthly amount covers a class project)
-2. APIs & Services, then Library, then enable **Places API (New)**
+2. APIs & Services, then Library, then enable **Places API (New)**, **Routes API** and **Elevation API**
 3. APIs & Services, then Credentials, then Create credentials, then API key
-4. Edit the key and under API restrictions pick **Places API (New)** only
+4. Edit the key and under API restrictions pick only those three: **Places API (New)**, **Routes API** and **Elevation API**
 5. Copy `env.example.json` to `env.json` in the project root and paste the key in:
 
 ```json
@@ -214,7 +213,7 @@ firebase deploy --only firestore:rules
 
 `env.json` is in `.gitignore`, so the key never goes in the repo. The app reads it when it's built, not from a file on the phone.
 
-Open-Meteo, the National Weather Service and the OpenStreetMap routing server don't need keys.
+The National Weather Service doesn't need a key.
 
 ## How to run it
 
@@ -249,7 +248,7 @@ The tests don't need internet or Firebase. They cover:
 - Google Places autocomplete, details and nearby search parsing and the session token
 - Place photos: reading the photo and its credit, the trail photo winning over the meeting spot's, one lookup per place, and the image loading and couldn't find image states
 - Picking a trail: closest parking becomes the meeting spot, the round trip miles, the climb math (with real bumpy Mt Rubidoux height data), and what happens with no parking or no walking route
-- Open-Meteo and NWS parsing, the GO, CHECK and ALERT rules, and the weather repository with a fake internet (alerts, the NWS backup forecast, and spots outside the US)
+- NWS parsing, the 6 day forecast window, the GO, CHECK and ALERT rules, and the weather repository with a fake internet (alerts, a failed alerts call, spots outside the US, and hikes past the end of the forecast)
 - Near me distance sorting and the share text
 - Sign up rules and the Firebase error messages
 
@@ -263,7 +262,7 @@ lib/
   models/            Hike, GearItem, AppUser, plus the parsing and rules for
                      places, weather, alerts, search, distance and sharing (no network code)
   data/              Firebase Auth, the Firestore repository, the in memory test repository,
-                     and the Places, Open-Meteo, NWS and location services
+                     and the Places, trail (Routes and Elevation), NWS and location services
   providers/         app state: auth, hikes, gear, weather, photos, place search and near me
   screens/           full screens
   widgets/           pieces of screens, like the hike card, gear tab and weather card
@@ -277,7 +276,7 @@ env.example.json     the shape of env.json with an empty key
 - **provider** for app state
 - **google_fonts** for Inter
 - **intl** for formatting dates and times
-- **http** to call Google Places, Open-Meteo, the National Weather Service and the OpenStreetMap routing server
+- **http** to call Google Places, Routes and Elevation, and the National Weather Service
 - **firebase_core** to connect to Firebase
 - **firebase_auth** for email and password accounts
 - **cloud_firestore** for the shared live database

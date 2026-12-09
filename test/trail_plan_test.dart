@@ -38,29 +38,36 @@ final _parkingAnswer = {
   ],
 };
 
-// a saved walking directions answer, 2214 meters from the lot to the top
+// a google routes answer for walking, 2214 meters from the lot to the top
 final _routeAnswer = {
-  'code': 'Ok',
   'routes': [
     {
-      'distance': 2214.0,
-      'geometry': {
-        'coordinates': [
-          [-117.3937, 33.9763],
-          [-117.3940, 33.9800],
-          [-117.3931, 33.9839],
-        ],
+      'distanceMeters': 2214,
+      'polyline': {
+        'geoJsonLinestring': {
+          'type': 'LineString',
+          'coordinates': [
+            [-117.3937, 33.9763],
+            [-117.3940, 33.9800],
+            [-117.3931, 33.9839],
+          ],
+        },
       },
     },
   ],
 };
 
-// heights in meters along that route, with a small dip in the middle
+// google's elevation answer, heights in meters along that route
 final _heightsAnswer = {
-  'elevation': [237.0, 300.0, 381.0],
+  'status': 'OK',
+  'results': [
+    {'elevation': 237.0},
+    {'elevation': 300.0},
+    {'elevation': 381.0},
+  ],
 };
 
-// heights in meters every few steps up the real mt rubidoux route, from open-meteo
+// bumpy heights in meters every few steps up the real mt rubidoux route
 const _rubidouxHeights = <double>[
   237,
   237,
@@ -164,19 +171,22 @@ const _rubidouxHeights = <double>[
   381,
 ];
 
-// a fake internet that answers like places, the routing server and open-meteo
+// a fake internet that answers like google places, routes and elevation
 http.Client _fake({bool parking = true, bool route = true}) {
   return MockClient((request) async {
     final url = request.url.toString();
     if (url.contains('searchNearby')) {
       return http.Response(jsonEncode(parking ? _parkingAnswer : {}), 200);
     }
-    if (url.contains('routed-foot')) {
-      expect(request.headers['User-Agent'], 'HikeCrew student project');
-      if (!route) return http.Response('{"code":"NoRoute","routes":[]}', 200);
+    if (url.contains('computeRoutes')) {
+      expect(request.method, 'POST');
+      expect(jsonDecode(request.body)['travelMode'], 'WALK');
+      // google sends an empty answer when there's no walking route
+      if (!route) return http.Response('{}', 200);
       return http.Response(jsonEncode(_routeAnswer), 200);
     }
-    if (url.contains('elevation')) {
+    if (url.contains('/maps/api/elevation/')) {
+      expect(request.url.queryParameters['locations']!.split('|').length, 3);
       return http.Response(jsonEncode(_heightsAnswer), 200);
     }
     return http.Response('not found', 404);
@@ -187,7 +197,7 @@ http.Client _fake({bool parking = true, bool route = true}) {
 TrailPlanProvider _plan(http.Client client) {
   final plan = TrailPlanProvider(
     PlacesService(client: client),
-    TrailService(client: client),
+    TrailService(client: client, key: 'test-key'),
   );
   plan.trail.choose(_peak);
   return plan;
@@ -198,7 +208,15 @@ void main() {
     final route = WalkingRoute.fromJson(_routeAnswer)!;
     expect(route.meters, 2214);
     expect(route.points.first, [33.9763, -117.3937]);
-    expect(WalkingRoute.fromJson({'code': 'NoRoute', 'routes': []}), isNull);
+    expect(WalkingRoute.fromJson({}), isNull);
+  });
+
+  test('reads google heights and throws if google said no', () {
+    expect(elevationsFromJson(_heightsAnswer), [237, 300, 381]);
+    expect(
+      () => elevationsFromJson({'status': 'REQUEST_DENIED', 'results': []}),
+      throwsException,
+    );
   });
 
   test('climb only counts real uphill parts', () {
