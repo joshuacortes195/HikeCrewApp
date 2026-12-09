@@ -10,7 +10,7 @@ void main() {
   late InMemoryHikeRepository repo;
   late HikesProvider provider;
 
-  // fresh hikes before every test, signed in as josh
+  // fresh hikes each test, signed in as josh
   setUp(() async {
     repo = InMemoryHikeRepository(hikes: threeHikes());
     provider = HikesProvider(repo);
@@ -36,7 +36,7 @@ void main() {
     );
   });
 
-  // week 4: leaving only takes you off, everyone else stays
+  // week 4: leaving only removes you
   test('leaving only removes the signed in person', () async {
     await provider.joinHike('fern-dell');
     await settle();
@@ -91,7 +91,7 @@ void main() {
     expect(provider.hosting.map((h) => h.id), contains(id));
   });
 
-  // week 3: two accounts each see their own hikes and bookmarks
+  // week 3: each account sees its own stuff
   test('each account sees its own hikes and bookmarks', () async {
     await provider.joinHike('fern-dell');
     await provider.toggleSaved('griffith');
@@ -113,7 +113,7 @@ void main() {
     expect(provider.visibleHikes.map((h) => h.id), ['eagle-rock']);
   });
 
-  // week 4: renaming yourself updates your name on hikes you're in
+  // week 4: renaming updates your hikes
   test('edit profile name shows on your hikes', () async {
     await provider.joinHike('griffith');
     await settle();

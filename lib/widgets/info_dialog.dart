@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-// week 4: a simple popup with a title and a few short paragraphs, used by privacy and help on the profile
+// week 4: simple popup for privacy and help
 class InfoDialog extends StatelessWidget {
   const InfoDialog({super.key, required this.title, required this.paragraphs});
 
@@ -13,7 +13,7 @@ class InfoDialog extends StatelessWidget {
 
     return AlertDialog(
       title: Text(title),
-      // scrolls if the text is big
+      // scrolls with big text
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,

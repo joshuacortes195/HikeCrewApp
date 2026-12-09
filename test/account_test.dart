@@ -29,7 +29,7 @@ void main() {
     });
   });
 
-  // week 4: firebase error codes turn into plain messages
+  // week 4: firebase errors become plain messages
   group('auth messages', () {
     test('bad log in says wrong email or password', () {
       expect(authMessage('invalid-credential'), 'Wrong email or password');

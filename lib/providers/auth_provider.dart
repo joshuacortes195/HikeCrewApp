@@ -9,11 +9,11 @@ import '../models/account_rules.dart';
 import '../models/app_user.dart';
 import '../models/auth_errors.dart';
 
-// week 3: who's signed in, handles sign up, log in, log out and edit profile
-// week 4: real accounts with firebase auth, and the profile comes live from the users document
+// week 3: sign up, log in, log out and edit profile
+// week 4: firebase auth plus the live users doc
 class AuthProvider extends ChangeNotifier {
   AuthProvider(this._auth, this._users) {
-    // firebase tells us right away if someone is still signed in from last time
+    // firebase knows right away if you're still signed in
     _authSub = _auth.watchUserId().listen(_onUserId);
   }
 
@@ -32,7 +32,7 @@ class AuthProvider extends ChangeNotifier {
   bool get isReady => _isReady;
   bool get failed => _failed;
 
-  // week 4: runs every time someone signs in or out, then listens to their profile
+  // week 4: runs on sign in or out, then follows the profile
   void _onUserId(String? id) {
     _userId = id;
     _profileSub?.cancel();
@@ -49,7 +49,7 @@ class AuthProvider extends ChangeNotifier {
         .watchUser(id, _auth.email)
         .listen(
           (user) {
-            // no profile yet, like right after sign up, so make one
+            // no profile yet, so make one
             if (user == null) {
               _makeMissingProfile(id);
               return;
@@ -66,7 +66,7 @@ class AuthProvider extends ChangeNotifier {
         );
   }
 
-  // week 4: makes the profile with the sign up name, or the start of the email if there isn't one
+  // week 4: makes the profile, sign up name or start of the email
   Future<void> _makeMissingProfile(String id) async {
     final name = _signUpName ?? _auth.email.split('@').first;
     try {
@@ -78,11 +78,11 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  // week 4: the try again button when the profile wouldn't load
+  // week 4: try again when the profile didn't load
   void retry() => _onUserId(_userId);
 
-  // makes a new account, hands back an error message or null if it worked
-  // week 4: firebase auth makes the account, then we save the users document
+  // makes an account, returns an error or null
+  // week 4: firebase account first, then the users doc
   Future<String?> signUp(String name, String email, String password) async {
     _signUpName = name.trim();
     try {
@@ -96,7 +96,7 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  // logs into an account, hands back an error message or null if it worked
+  // logs in, returns an error or null
   Future<String?> logIn(String email, String password) async {
     _signUpName = null;
     try {
@@ -109,7 +109,7 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  // week 4: emails a reset link, hands back an error message or null if it went out
+  // week 4: sends a reset email, error or null
   Future<String?> sendReset(String email) async {
     try {
       await _auth.sendReset(cleanEmail(email));
@@ -121,8 +121,8 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  // signs out and tells the app to switch back to login
-  // week 4: clears the user first so the hike listeners stop before firebase signs out
+  // signs out, the app goes back to login
+  // week 4: clears the user first so listeners stop
   Future<void> logOut() async {
     _profileSub?.cancel();
     _user = null;
@@ -130,7 +130,7 @@ class AuthProvider extends ChangeNotifier {
     await _auth.logOut();
   }
 
-  // saves a new name and bio from edit profile, the live profile picks up the change
+  // saves name and bio, the live profile updates
   Future<void> updateProfile(String name, String bio) async {
     final user = _user;
     if (user == null) return;

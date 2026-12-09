@@ -9,9 +9,8 @@ import '../widgets/labeled_field.dart';
 import '../widgets/login_header.dart';
 import 'sign_up_screen.dart';
 
-// login screen, the first screen you see when the app opens
-// week 3: logs you in with the email of an account saved on this phone
-// week 4: real firebase log in with email and password, plus forgot password
+// login screen
+// week 4: firebase email and password log in
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -26,7 +25,7 @@ class _LoginScreenState extends State<LoginScreen> {
   String? _error; // week 3: "no account with that email" under the email box
   bool _busy = false; // week 3: stops double taps while we check
 
-  // cleans up the email box when you leave the login screen
+  // cleans up the email box
   @override
   void dispose() {
     _emailController.dispose();
@@ -34,7 +33,7 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  // week 3: runs when you tap log in, the auth gate swaps to home if it works
+  // week 3: log in tap, the auth gate goes home if it works
   Future<void> _logIn() async {
     setState(() => _error = null);
     if (!_formKey.currentState!.validate()) return;
@@ -55,7 +54,7 @@ class _LoginScreenState extends State<LoginScreen> {
     });
   }
 
-  // week 4: opens the reset popup with the email already filled in
+  // week 4: reset popup with the email filled in
   void _openForgotPassword() {
     showDialog<void>(
       context: context,
@@ -79,7 +78,7 @@ class _LoginScreenState extends State<LoginScreen> {
           children: [
             const LoginHeader(),
 
-            // everything under the photo, the headline, the form and the links
+            // headline, form and links
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
               child: Form(
@@ -133,8 +132,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
 
-                    // week 3: the inline error when there's no account for that email
-                    // week 4: now it's things like wrong email or password
+                    // week 3: error under the form
+                    // week 4: like wrong email or password
                     if (_error != null) ...[
                       const SizedBox(height: 10),
                       Text(
@@ -147,16 +146,15 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     const SizedBox(height: 16),
 
-                    // big green log in button, greyed out while we check
+                    // log in button, greyed out while checking
                     FilledButton(
                       onPressed: _busy ? null : _logIn,
                       child: Text(_busy ? 'Logging in...' : 'Log in'),
                     ),
                     const SizedBox(height: 12),
 
-                    // "New to the crew? Sign up" under the log in button, opens sign up
-                    // week 4: wraps to two lines with big system text instead of running off the screen
-                    // centered, since a wrap on its own sits on the left
+                    // "New to the crew? Sign up" link
+                    // week 4: wraps and stays centered with big text
                     Center(
                       child: Wrap(
                         alignment: WrapAlignment.center,
@@ -176,7 +174,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    // small terms line at the very bottom of the login screen
+                    // terms line at the bottom
                     Center(
                       child: Text(
                         'By continuing, you agree to our Terms & Privacy.',

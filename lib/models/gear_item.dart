@@ -12,27 +12,27 @@ class GearItem {
   final String id;
   final String name;
   final String addedById;
-  // week 4: the firebase uid of whoever is bringing it
+  // week 4: uid of who's bringing it
   final String? claimedById;
   final String claimedByName; // week 3: their name, for the line under the item
   final bool packed;
 
-  // true once someone has said they'll bring it
+  // true once someone claims it
   bool get isClaimed => claimedById != null;
 
   // only the person who claimed it can check it off
   bool canPack(String? userId) => isClaimed && claimedById == userId;
 
-  // week 4: you can hand back something you claimed as long as it isn't packed yet
+  // week 4: you can unclaim until it's packed
   bool canUnclaim(String? userId) => canPack(userId) && !packed;
 
-  // week 4: the host can remove anything, everyone else only their own unclaimed items
+  // week 4: host removes anything, others their own unclaimed items
   bool canRemove(String? userId, {required bool isHost}) {
     if (isHost) return true;
     return addedById == userId && !isClaimed;
   }
 
-  // week 4: builds an item from its firestore document
+  // week 4: from a firestore doc
   factory GearItem.fromMap(String id, Map<String, dynamic> data) {
     return GearItem(
       id: id,
@@ -44,7 +44,7 @@ class GearItem {
     );
   }
 
-  // week 4: the item as a firestore document
+  // week 4: as a firestore doc
   Map<String, dynamic> toMap() => {
     'name': name,
     'addedById': addedById,
@@ -53,8 +53,8 @@ class GearItem {
     'packed': packed,
   };
 
-  // makes a copy with a few things changed, used when you claim or pack an item
-  // week 4: unclaim passes clearClaim since null can't mean "remove it" here
+  // copy with changes, for claim and pack
+  // week 4: clearClaim since null can't mean remove
   GearItem copyWith({
     String? claimedById,
     String? claimedByName,

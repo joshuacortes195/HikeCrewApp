@@ -8,7 +8,7 @@ import 'package:http/testing.dart';
 
 import 'nws_test.dart' show alertsAnswer, hourlyAnswer, pointAnswer;
 
-// week 4: a fake internet that answers like nws, or fails where a test says so
+// week 4: fake nws, fails where a test says
 http.Client _fake({
   bool inUs = true,
   bool alerts = true,
@@ -16,7 +16,7 @@ http.Client _fake({
 }) {
   return MockClient((request) async {
     final url = request.url.toString();
-    // nws has to get our user agent
+    // nws needs our user agent
     expect(request.headers['User-Agent'], 'HikeCrew student project');
     if (url.contains('/points/')) {
       return inUs
@@ -37,7 +37,7 @@ http.Client _fake({
   });
 }
 
-// builds the repository on top of the fake internet
+// repository on the fake internet
 WeatherRepository _repo(http.Client client) =>
     WeatherRepository(nws: NwsService(client: client));
 

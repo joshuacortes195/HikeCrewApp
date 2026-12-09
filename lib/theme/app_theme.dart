@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-// every color in the app, dark green text and buttons, lime pills, cream background, orange dates and log out
+// every color in the app
 class AppColors {
   // titles, text and the big buttons
   static const darkGreen = Color(0xFF183C31);
@@ -19,15 +19,15 @@ class AppColors {
   static const white = Colors.white;
 }
 
-// the look of every screen lives here, fonts, buttons, fields, chips and the bottom nav
+// the app's look, fonts, buttons, fields, chips and nav
 class AppTheme {
-  // smallest size any button can be so it's easy to tap on a phone
+  // min button size so it's easy to tap
   static const double minTouch = 44;
 
   static ThemeData light() {
     final base = ThemeData(useMaterial3: true);
 
-    // text sizes for every screen, set first so inter loads the real bold files for the big headings
+    // text sizes, set first so inter loads the bold weights
     final sized = base.textTheme.copyWith(
       headlineLarge: const TextStyle(
         fontSize: 38,
@@ -53,7 +53,7 @@ class AppTheme {
       labelLarge: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
     );
 
-    // turns all the text in the app into inter, dark green by default
+    // inter everywhere, dark green by default
     final text = GoogleFonts.interTextTheme(
       sized,
     ).apply(bodyColor: AppColors.darkGreen, displayColor: AppColors.darkGreen);
@@ -61,7 +61,7 @@ class AppTheme {
     return base.copyWith(
       scaffoldBackgroundColor: AppColors.cream,
 
-      // colors flutter's built in widgets use, like the spinner and the plus button
+      // colors for flutter's built in widgets
       colorScheme: const ColorScheme.light(
         primary: AppColors.darkGreen,
         onPrimary: AppColors.white,
@@ -73,13 +73,13 @@ class AppTheme {
         error: AppColors.orange,
       ),
 
-      // makes the smaller text grey, like "Find your next crew." and "8 going"
+      // grey for smaller text
       textTheme: text.copyWith(
         bodyMedium: text.bodyMedium?.copyWith(color: AppColors.grey),
         bodySmall: text.bodySmall?.copyWith(color: AppColors.grey),
       ),
 
-      // styling for the top bar with the back arrow on the hike details screen
+      // styling for the top bar
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.cream,
         foregroundColor: AppColors.darkGreen,
@@ -93,12 +93,12 @@ class AppTheme {
         ),
       ),
 
-      // styling for the big green pill buttons, log in on the login screen and join hike on the details screen
+      // styling for the big green buttons
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.darkGreen,
           foregroundColor: AppColors.white,
-          // week 2: the you are hosting button, lime and not tappable
+          // week 2: the lime you are hosting button
           disabledBackgroundColor: AppColors.lime,
           disabledForegroundColor: AppColors.darkGreen,
           minimumSize: const Size.fromHeight(56),
@@ -110,7 +110,7 @@ class AppTheme {
         ),
       ),
 
-      // week 2: styling for the outlined pill buttons, leave hike, edit profile and claim
+      // week 2: outlined pill buttons
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.darkGreen,
@@ -125,7 +125,7 @@ class AppTheme {
         ),
       ),
 
-      // week 2: styling for the details and gear tabs on the hike details screen
+      // week 2: details and gear tabs
       tabBarTheme: TabBarThemeData(
         labelColor: AppColors.darkGreen,
         unselectedLabelColor: AppColors.grey,
@@ -142,7 +142,7 @@ class AppTheme {
         ),
       ),
 
-      // week 2: styling for the upcoming and past toggle and the cell service picker
+      // week 2: toggles and the cell service picker
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
           backgroundColor: AppColors.white,
@@ -158,7 +158,7 @@ class AppTheme {
         ),
       ),
 
-      // week 2: styling for the gear checkboxes, green when packed
+      // week 2: gear checkboxes, green when packed
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) return AppColors.darkGreen;
@@ -174,7 +174,7 @@ class AppTheme {
         linearTrackColor: AppColors.white,
       ),
 
-      // week 2: the little message at the bottom after you publish a hike
+      // week 2: the message after publishing
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.darkGreen,
         behavior: SnackBarBehavior.floating,
@@ -184,7 +184,7 @@ class AppTheme {
         ),
       ),
 
-      // week 2: the add item and edit profile popups
+      // week 2: popups
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.cream,
         titleTextStyle: GoogleFonts.inter(
@@ -194,7 +194,7 @@ class AppTheme {
         ),
       ),
 
-      // styling for text links like sign up and view hike
+      // styling for text links
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.darkGreen,
@@ -206,14 +206,14 @@ class AppTheme {
         ),
       ),
 
-      // keeps icon buttons like the bookmark and back arrow big enough to tap
+      // keeps icon buttons big enough to tap
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
           minimumSize: const Size(minTouch, minTouch),
         ),
       ),
 
-      // styling for the white text boxes, email on login and the search bar
+      // styling for text boxes
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.white,
@@ -230,7 +230,7 @@ class AppTheme {
           borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: AppColors.darkGreen, width: 1.5),
         ),
-        // week 2: orange outline and message when a create hike or popup box has a problem
+        // week 2: orange error outline and message
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: AppColors.orange),
@@ -242,7 +242,7 @@ class AppTheme {
         errorStyle: GoogleFonts.inter(color: AppColors.orange, fontSize: 13),
       ),
 
-      // styling for the all hikes, easy, moderate and hard chips on the all hikes screen
+      // styling for the filter chips
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.cream,
         selectedColor: AppColors.darkGreen,
@@ -251,14 +251,14 @@ class AppTheme {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       ),
 
-      // thin lines, like the one above "8 going" on each card and between the details stats
+      // thin divider lines
       dividerTheme: const DividerThemeData(
         color: AppColors.border,
         thickness: 1,
         space: 1,
       ),
 
-      // styling for the bottom nav, lime bubble behind the tab you're on
+      // bottom nav with the lime bubble
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.cream,
         indicatorColor: AppColors.lime,

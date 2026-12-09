@@ -3,9 +3,9 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_theme.dart';
 
-// dark green header at the top of the login screen with the hike crew logo pill in the corner
-// week 3: moved out of the login screen so sign up can use it too
-// week 4: a plain color now instead of the rock photo
+// green header with the logo pill
+// week 3: own file so sign up can use it
+// week 4: plain color now, no photo
 class LoginHeader extends StatelessWidget {
   const LoginHeader({super.key, this.height = 270});
 
@@ -29,7 +29,7 @@ class LoginHeader extends StatelessWidget {
               color: AppColors.cream,
               shape: StadiumBorder(),
             ),
-            // the mountain icon and "hike crew" text inside the logo pill
+            // mountain icon and "hike crew"
             child: Row(
               children: [
                 const Icon(

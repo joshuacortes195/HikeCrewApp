@@ -1,7 +1,7 @@
 import 'package:hike_crew/models/app_user.dart';
 import 'package:hike_crew/models/hike.dart';
 
-// week 4: makes test hikes, the app itself starts empty so the tests bring their own
+// week 4: test hikes, the app starts empty
 Hike testHike({
   String id = 'test',
   String title = 'Test hike',
@@ -44,7 +44,7 @@ Hike testHike({
   );
 }
 
-// three hikes like the old samples, eagle rock, fern dell and griffith
+// three sample hikes
 List<Hike> threeHikes() => [
   testHike(
     id: 'eagle-rock',
@@ -76,8 +76,8 @@ List<Hike> threeHikes() => [
   ),
 ];
 
-// week 3: two pretend accounts so we can check each one sees their own stuff
-// week 4: ids are firebase style strings now
+// week 3: two fake accounts
+// week 4: firebase style ids
 final josh = AppUser(
   id: 'josh',
   name: 'Joshua Cortes',
@@ -93,5 +93,5 @@ final juan = AppUser(
   createdAt: DateTime(2026),
 );
 
-// week 4: lets the in memory streams deliver their latest value
+// week 4: lets streams send their latest value
 Future<void> settle() => Future<void>.delayed(Duration.zero);

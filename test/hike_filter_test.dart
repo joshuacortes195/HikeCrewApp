@@ -4,18 +4,18 @@ import 'package:hike_crew/models/hike_filter.dart';
 
 import 'test_hikes.dart';
 
-// week 3: checks the all hikes search bar and how it works with the chips
+// week 3: search bar and chips
 void main() {
   final hikes = threeHikes();
 
-  // the ids of whatever the filter lets through
+  // ids that pass the filter
   List<String> ids(List<Hike> found) => found.map((h) => h.id).toList();
 
   test('empty search shows every hike', () {
     expect(filterHikes(hikes).length, 3);
   });
 
-  // week 4: the meeting spot is now the typed location, the place name and the address
+  // week 4: meeting spot includes place name and address
   test('search matches the title, trail, location and meeting spot', () {
     expect(ids(filterHikes(hikes, search: 'sunrise')), ['eagle-rock']);
     expect(ids(filterHikes(hikes, search: 'mount hollywood')), ['griffith']);

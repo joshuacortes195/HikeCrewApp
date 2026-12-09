@@ -4,8 +4,8 @@ import '../models/hike.dart';
 import '../theme/app_theme.dart';
 import 'hike_photo.dart';
 
-// week 2: the small card under "You are hosting" on my hikes, with a manage hike link
-// week 4: the manage link opens manage hike now, tapping the rest of the card still opens details
+// week 2: small hosting card with a manage link
+// week 4: manage opens manage hike, the card opens details
 class HostingCard extends StatelessWidget {
   const HostingCard({
     super.key,
@@ -22,7 +22,7 @@ class HostingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
 
-    // white box with rounded corners, the whole thing is tappable
+    // rounded white box, all tappable
     return Material(
       color: AppColors.white,
       shape: RoundedRectangleBorder(
@@ -36,8 +36,8 @@ class HostingCard extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              // little square photo on the left
-              // week 4: the trail's real photo, too small for the photographer's name
+              // small photo on the left
+              // week 4: trail photo, too small for a credit
               HikePhoto(
                 hike: hike,
                 height: 76,
@@ -47,7 +47,7 @@ class HostingCard extends StatelessWidget {
               ),
               const SizedBox(width: 14),
 
-              // orange date, the title, how many are going and the manage link
+              // date, title, going count and manage link
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

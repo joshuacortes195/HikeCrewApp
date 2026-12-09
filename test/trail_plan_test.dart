@@ -9,9 +9,9 @@ import 'package:hike_crew/providers/trail_plan_provider.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-// week 4: picking a trail fills in the meeting spot, miles and climb
+// week 4: picking a trail fills in the spot, miles and climb
 
-// the peak someone picked, mt rubidoux in riverside
+// the picked peak, mt rubidoux
 const _peak = PlaceDetails(
   placeId: 'peak',
   name: 'Mount Rubidoux',
@@ -20,7 +20,7 @@ const _peak = PlaceDetails(
   longitude: -117.3931,
 );
 
-// a saved nearby search answer with the two closest parking lots
+// saved nearby answer with two lots
 final _parkingAnswer = {
   'places': [
     {
@@ -38,7 +38,7 @@ final _parkingAnswer = {
   ],
 };
 
-// a google routes answer for walking, 2214 meters from the lot to the top
+// routes answer, 2214 m from the lot to the top
 final _routeAnswer = {
   'routes': [
     {
@@ -57,7 +57,7 @@ final _routeAnswer = {
   ],
 };
 
-// google's elevation answer, heights in meters along that route
+// elevation answer in meters
 final _heightsAnswer = {
   'status': 'OK',
   'results': [
@@ -67,7 +67,7 @@ final _heightsAnswer = {
   ],
 };
 
-// bumpy heights in meters every few steps up the real mt rubidoux route
+// noisy heights up the real route
 const _rubidouxHeights = <double>[
   237,
   237,
@@ -171,7 +171,7 @@ const _rubidouxHeights = <double>[
   381,
 ];
 
-// a fake internet that answers like google places, routes and elevation
+// fake internet for places, routes and elevation
 http.Client _fake({bool parking = true, bool route = true}) {
   return MockClient((request) async {
     final url = request.url.toString();
@@ -181,7 +181,7 @@ http.Client _fake({bool parking = true, bool route = true}) {
     if (url.contains('computeRoutes')) {
       expect(request.method, 'POST');
       expect(jsonDecode(request.body)['travelMode'], 'WALK');
-      // google sends an empty answer when there's no walking route
+      // google sends {} when there's no route
       if (!route) return http.Response('{}', 200);
       return http.Response(jsonEncode(_routeAnswer), 200);
     }
@@ -193,7 +193,7 @@ http.Client _fake({bool parking = true, bool route = true}) {
   });
 }
 
-// a trail plan with the peak already picked in the trail box
+// trail plan with the peak picked
 TrailPlanProvider _plan(http.Client client) {
   final plan = TrailPlanProvider(
     PlacesService(client: client),
@@ -220,14 +220,14 @@ void main() {
   });
 
   test('climb only counts real uphill parts', () {
-    // up 10 counts, the 5 meter dip is ignored, then up 15 more, 25 meters is about 82 feet
+    // +10, skip the 5 m dip, +15, 25 m is about 82 ft
     expect(climbFeet([100, 110, 105, 125]), 82);
     expect(climbFeet([300, 200, 100]), 0);
   });
 
   test('bumpy height data on a winding path is smoothed out', () {
-    // the real heights along the mt rubidoux route, it jumps around on the spiral path
-    // adding every bump gives 932 ft, smoothed it's close to the 490 ft hikers list
+    // real heights up mt rubidoux, they jump on the spiral
+    // raw sum is 932 ft, smoothed is near the listed 490
     expect(climbFeet(_rubidouxHeights), 486);
   });
 

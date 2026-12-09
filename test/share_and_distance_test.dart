@@ -37,7 +37,7 @@ void main() {
   });
 
   group('near me', () {
-    // downtown la, with hikes at griffith, topanga and big bear
+    // downtown la with hikes at griffith, topanga and big bear
     const lat = 34.0522, lng = -118.2437;
     final griffith = testHike(id: 'griffith', lat: 34.1184, lng: -118.3004);
     final topanga = testHike(id: 'topanga', lat: 34.0934, lng: -118.5866);
@@ -56,7 +56,7 @@ void main() {
     });
 
     test('miles between two spots is about right', () {
-      // downtown la to griffith is a little under 6 miles
+      // downtown to griffith is just under 6 miles
       expect(milesBetween(lat, lng, 34.1184, -118.3004), closeTo(5.6, 0.3));
       expect(milesTo(noSpot, lat, lng), isNull);
     });

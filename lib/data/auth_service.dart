@@ -1,17 +1,16 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
-// week 4: talks to firebase auth, sign up, log in, log out and password reset
-// firebase keeps you signed in between launches by itself, so the old saved session file is gone
+// week 4: firebase auth, sign up, log in, log out and reset
 class AuthService {
   final _auth = FirebaseAuth.instance;
 
-  // sends the signed in uid whenever it changes, null when nobody is signed in
+  // the signed in uid, null when logged out
   Stream<String?> watchUserId() => _auth.authStateChanges().map((u) => u?.uid);
 
   // the email of whoever is signed in
   String get email => _auth.currentUser?.email ?? '';
 
-  // makes a new account and hands back its uid
+  // makes an account, returns its uid
   Future<String> signUp(String email, String password) async {
     final result = await _auth.createUserWithEmailAndPassword(
       email: email,

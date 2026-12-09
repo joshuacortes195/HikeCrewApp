@@ -5,10 +5,10 @@ import 'package:flutter/foundation.dart';
 import '../data/places_service.dart';
 import '../models/place.dart';
 
-// week 4: runs the location search box on create hike and manage hike
-// waits until you stop typing, asks places for matches, and remembers the place you pick
+// week 4: the place search box on create and manage hike
+// waits for you to stop typing, then asks places
 class PlaceSearchProvider extends ChangeNotifier {
-  // manage hike passes in the hike's saved place so it starts out picked
+  // manage hike starts with the saved place
   PlaceSearchProvider(this._places, {PlaceDetails? picked}) {
     _picked = picked;
   }
@@ -26,12 +26,12 @@ class PlaceSearchProvider extends ChangeNotifier {
   List<PlaceSuggestion> get suggestions => _suggestions;
   PlaceDetails? get picked => _picked;
   bool get searching => _searching;
-  // true when places can't be used, the form lets you type a plain location instead
+  // true when places is off, you type instead
   bool get unavailable => _unavailable || !_places.hasKey;
 
-  // runs on every keystroke, waits about 300 ms of quiet before asking places
+  // every keystroke, waits 300 ms before asking
   void onTyped(String text) {
-    // typing again means the old pick doesn't match the box anymore
+    // typing again clears the old pick
     if (_picked != null) _picked = null;
     _debounce?.cancel();
     final input = text.trim();
@@ -62,8 +62,8 @@ class PlaceSearchProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // runs when you tap a suggestion, gets its details and ends the search session
-  // hands back the place name to put in the box, or null if the lookup failed
+  // suggestion tap, gets details and ends the session
+  // returns the name for the box, null if it failed
   Future<String?> pick(PlaceSuggestion suggestion) async {
     _debounce?.cancel();
     _requestNumber++;
@@ -83,7 +83,7 @@ class PlaceSearchProvider extends ChangeNotifier {
     return _picked?.name;
   }
 
-  // sets the pick from code, like the parking lot closest to the trail
+  // sets the pick from code, like the closest lot
   void choose(PlaceDetails place) {
     _debounce?.cancel();
     _requestNumber++;

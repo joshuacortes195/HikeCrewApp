@@ -5,7 +5,7 @@ import '../models/hike.dart';
 import 'hike_docs.dart';
 import 'hike_repository.dart';
 
-// week 4: the real repository, reads and writes everything in firestore so every phone sees the same hikes
+// week 4: reads and writes hikes in firestore
 class FirestoreHikeRepository implements HikeRepository {
   final _db = FirebaseFirestore.instance;
 
@@ -17,7 +17,7 @@ class FirestoreHikeRepository implements HikeRepository {
   CollectionReference<Map<String, dynamic>> _saved(String userId) =>
       _db.collection('users').doc(userId).collection('saved');
 
-  // listens to the whole hikes collection, sorting and filtering happen on the phone so no extra indexes are needed
+  // every hike, sorted and filtered on the phone
   @override
   Stream<List<Hike>> watchHikes() {
     return _hikes.snapshots().map(
@@ -25,7 +25,7 @@ class FirestoreHikeRepository implements HikeRepository {
     );
   }
 
-  // saves a new hike with a fresh id, the server stamps createdAt
+  // saves a new hike, the server stamps createdAt
   @override
   Future<String> addHike(Hike hike) async {
     final doc = _hikes.doc();
@@ -36,19 +36,19 @@ class FirestoreHikeRepository implements HikeRepository {
     return doc.id;
   }
 
-  // saves the host's changes, only the fields manage hike can touch
+  // saves the host's edits
   @override
   Future<void> updateHike(Hike hike) {
     return _hikes.doc(hike.id).update(editableFields(hike));
   }
 
-  // cancels the hike, it stays saved so people who open it see it was cancelled
+  // marks it cancelled, it stays saved
   @override
   Future<void> cancelHike(String hikeId) {
     return _hikes.doc(hikeId).update({'status': HikeStatus.cancelled.name});
   }
 
-  // adds just your uid and your name, so two people joining at once can't wipe each other out
+  // adds just you, so two joins can't clash
   @override
   Future<void> joinHike(String hikeId, String userId, String userName) {
     return _hikes.doc(hikeId).update({
@@ -57,7 +57,7 @@ class FirestoreHikeRepository implements HikeRepository {
     });
   }
 
-  // takes just your uid and your name back off
+  // takes just you back off
   @override
   Future<void> leaveHike(String hikeId, String userId) {
     return _hikes.doc(hikeId).update({
@@ -66,7 +66,7 @@ class FirestoreHikeRepository implements HikeRepository {
     });
   }
 
-  // updates your name on every hike you're in all at once, plus the host name on the ones you host
+  // puts your new name on all your hikes
   @override
   Future<void> renameInHikes(String userId, String name, List<Hike> myHikes) {
     final batch = _db.batch();
@@ -79,7 +79,7 @@ class FirestoreHikeRepository implements HikeRepository {
     return batch.commit();
   }
 
-  // listens to one hike's checklist, oldest items first like the order they were added
+  // one hike's checklist, oldest first
   @override
   Stream<List<GearItem>> watchGear(String hikeId) {
     return _gear(hikeId)
@@ -101,9 +101,7 @@ class FirestoreHikeRepository implements HikeRepository {
     });
   }
 
-  // claims the gear in a transaction so two people cannot take it
-  // the transaction reads the item fresh from the server, and if two phones tap claim at the same moment
-  // firestore reruns the slower one, which then sees the item is taken and backs off
+  // claims it in a transaction so only one person gets it
   @override
   Future<bool> claimGear(
     String hikeId,
@@ -140,7 +138,7 @@ class FirestoreHikeRepository implements HikeRepository {
     return _gear(hikeId).doc(gearId).delete();
   }
 
-  // listens to your bookmarks, the document ids are the hike ids
+  // your bookmarks, doc ids are hike ids
   @override
   Stream<Set<String>> watchSaved(String userId) {
     return _saved(userId)

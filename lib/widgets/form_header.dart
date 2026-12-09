@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-// week 4: the small orange label and big title at the top of create hike and manage hike
-// moved out of the screen to keep it short
+// week 4: label and title at the top of the form
 class FormHeader extends StatelessWidget {
   const FormHeader({super.key, required this.editing});
 
@@ -16,7 +15,7 @@ class FormHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // small orange "PLAN AN ADVENTURE" label
+        // small orange label
         Text(
           editing ? 'UPDATE THE PLAN' : 'PLAN AN ADVENTURE',
           style: text.labelLarge?.copyWith(

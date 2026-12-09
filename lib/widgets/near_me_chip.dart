@@ -6,11 +6,11 @@ import '../data/location_service.dart';
 import '../providers/near_me_provider.dart';
 import '../theme/app_theme.dart';
 
-// week 4: the near me chip on all hikes, sorts the hikes closest first
+// week 4: near me chip, closest first
 class NearMeChip extends StatelessWidget {
   const NearMeChip({super.key});
 
-  // turns it on or off, and explains what to do if the location didn't come through
+  // toggles it, explains if location failed
   Future<void> _tap(BuildContext context) async {
     final nearMe = context.read<NearMeProvider>();
     final messenger = ScaffoldMessenger.of(context);
@@ -19,7 +19,7 @@ class NearMeChip extends StatelessWidget {
     messenger.showSnackBar(
       SnackBar(
         content: Text(_message(problem)),
-        // a settings button when there's a setting that fixes it
+        // settings button when a setting fixes it
         action:
             problem == LocationStatus.denied || problem == LocationStatus.failed
             ? null
@@ -31,7 +31,7 @@ class NearMeChip extends StatelessWidget {
     );
   }
 
-  // the plain words for each problem
+  // the message for each problem
   String _message(LocationStatus problem) {
     switch (problem) {
       case LocationStatus.servicesOff:
@@ -51,7 +51,7 @@ class NearMeChip extends StatelessWidget {
     final on = nearMe.isOn;
 
     return ChoiceChip(
-      // small spinner while the phone finds itself, otherwise the pin
+      // spinner while locating, else the pin
       avatar: nearMe.isBusy
           ? const SizedBox(
               width: 16,

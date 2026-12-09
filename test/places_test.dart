@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hike_crew/models/place.dart';
 
-// week 4: saved copies of google places answers, shaped like the ones in their docs, so no internet is needed
+// week 4: saved places answers so tests run offline
 const _autocompleteAnswer = {
   'suggestions': [
     {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-// week 2: the popup from "+ Add a shared item" on the gear tab, hands back the name you typed
+// week 2: add item popup, returns the name
 class AddGearDialog extends StatefulWidget {
   const AddGearDialog({super.key});
 
@@ -12,14 +12,14 @@ class _AddGearDialogState extends State<AddGearDialog> {
   final _controller = TextEditingController();
   String? _error; // shows under the box if you try to add an empty name
 
-  // cleans up the text box when the popup closes
+  // cleans up the box
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
   }
 
-  // runs when you tap add, empty names aren't allowed
+  // add tap, no empty names
   void _add() {
     final name = _controller.text.trim();
     if (name.isEmpty) {
@@ -33,7 +33,7 @@ class _AddGearDialogState extends State<AddGearDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       title: const Text('Add a shared item'),
-      // the item name box, pressing done on the keyboard also adds it
+      // name box, done on the keyboard adds it too
       content: TextField(
         controller: _controller,
         autofocus: true,
@@ -41,7 +41,7 @@ class _AddGearDialogState extends State<AddGearDialog> {
         onSubmitted: (_) => _add(),
         decoration: InputDecoration(errorText: _error),
       ),
-      // cancel closes without adding, add checks the name first
+      // cancel or add
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),

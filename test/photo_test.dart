@@ -9,9 +9,9 @@ import 'package:http/testing.dart';
 
 import 'test_hikes.dart';
 
-// week 4: hike cards show the trail's google places photo, with the photographer's name
+// week 4: trail photo and credit on cards
 
-// a saved details answer that only asked for photos
+// saved details answer with just photos
 final _photosAnswer = {
   'photos': [
     {
@@ -24,7 +24,7 @@ final _photosAnswer = {
   ],
 };
 
-// a fake internet for the photo lookup, counts how many times places got asked
+// fake internet for photos, counts calls
 class _FakePlaces {
   int detailsCalls = 0;
 

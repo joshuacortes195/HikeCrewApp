@@ -5,13 +5,13 @@ import '../providers/auth_provider.dart';
 import '../providers/hikes_provider.dart';
 import '../theme/app_theme.dart';
 
-// week 2: white card on the profile with hikes joined, hikes hosted and since '26
+// week 2: joined, hosted and since '26 card
 class ProfileStatsCard extends StatelessWidget {
   const ProfileStatsCard({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // counted from the hike list, so joining or hosting bumps these right away
+    // counted from the hikes so it updates right away
     final provider = context.watch<HikesProvider>();
     // week 3: the year your account was made
     final year = context.watch<AuthProvider>().user?.createdAt.year ?? 2026;
@@ -24,7 +24,7 @@ class ProfileStatsCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
       ),
-      // three stats with thin lines between them
+      // three stats with dividers
       child: IntrinsicHeight(
         child: Row(
           children: [
@@ -39,7 +39,7 @@ class ProfileStatsCard extends StatelessWidget {
     );
   }
 
-  // one stat, the big number with its small grey label underneath
+  // one stat, number and label
   Widget _stat(BuildContext context, String value, String label) {
     final text = Theme.of(context).textTheme;
 

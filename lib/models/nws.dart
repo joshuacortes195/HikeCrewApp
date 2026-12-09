@@ -1,9 +1,9 @@
 import 'conditions.dart';
 import 'forecast.dart';
 
-// week 4: what the national weather service at api.weather.gov sends back, read out so it can be tested without internet
+// week 4: reads api.weather.gov answers, testable offline
 
-// the hourly forecast link from a points lookup, null if it isn't there
+// forecast link from a points lookup
 String? hourlyLinkFromPoint(Map<String, dynamic> json) {
   final properties = json['properties'] as Map?;
   return properties?['forecastHourly'] as String?;
@@ -74,7 +74,7 @@ class NwsPeriod {
     return [for (final p in periods) NwsPeriod._fromJson(p as Map)];
   }
 
-  // one period, the rain chance can be null and the wind comes as text like "5 to 10 mph"
+  // one hour, rain can be null, wind is text like "5 to 10 mph"
   factory NwsPeriod._fromJson(Map p) {
     final rain = (p['probabilityOfPrecipitation'] as Map?)?['value'] as num?;
     return NwsPeriod(
@@ -87,13 +87,13 @@ class NwsPeriod {
     );
   }
 
-  // the temperature in fahrenheit, nws sometimes sends celsius
+  // temp in fahrenheit, nws sometimes sends celsius
   static double _temperature(Map p) {
     final value = (p['temperature'] as num? ?? 0).toDouble();
     return p['temperatureUnit'] == 'C' ? value * 9 / 5 + 32 : value;
   }
 
-  // the hike hour in the shape the weather card uses
+  // the hike hour for the card
   Conditions toConditions() {
     return Conditions(
       tempF: tempF,
@@ -112,7 +112,7 @@ class NwsPeriod {
   }
 }
 
-// the biggest number in wind text like "5 to 10 mph", or a {value, unitCode} in km per hour
+// biggest number in the wind, text or a km/h value
 double parseWindMph(Object? wind) {
   if (wind is Map) {
     final value = (wind['value'] as num? ?? 0).toDouble();
@@ -125,7 +125,7 @@ double parseWindMph(Object? wind) {
   return numbers.isEmpty ? 0 : numbers.reduce((a, b) => a > b ? a : b);
 }
 
-// the hour the hike starts in, null if the forecast doesn't reach that far
+// the hike's hour, null if the forecast doesn't reach it
 NwsPeriod? periodAt(List<NwsPeriod> periods, DateTime when) {
   for (final p in periods) {
     if (!when.isBefore(p.start) && when.isBefore(p.end)) return p;

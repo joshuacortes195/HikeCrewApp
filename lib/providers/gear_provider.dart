@@ -6,7 +6,7 @@ import '../data/hike_repository.dart';
 import '../models/app_user.dart';
 import '../models/gear_item.dart';
 
-// week 4: the shared checklists, one live firestore listener per hike you're in or have open
+// week 4: shared checklists, one listener per hike
 class GearProvider extends ChangeNotifier {
   GearProvider(this._repository);
 
@@ -19,7 +19,7 @@ class GearProvider extends ChangeNotifier {
 
   String? get userId => _userId;
 
-  // runs whenever someone logs in or out, drops the last person's checklists
+  // on log in or out, drops the old checklists
   void setUser(AppUser? user) {
     _userName = user?.name ?? '';
     if (user?.id == _userId) return;
@@ -32,7 +32,7 @@ class GearProvider extends ChangeNotifier {
     _failed.clear();
   }
 
-  // starts listening to one hike's checklist, does nothing if we already are
+  // starts one hike's checklist if it isn't already
   void listenTo(String hikeId) {
     if (_userId == null || _subs.containsKey(hikeId)) return;
     _subs[hikeId] = _repository
@@ -51,14 +51,14 @@ class GearProvider extends ChangeNotifier {
         );
   }
 
-  // listens to every hike you're part of, for the your gear line on my hikes
+  // listens to all your hikes for the gear line
   void listenToAll(Iterable<String> hikeIds) {
     for (final id in hikeIds) {
       listenTo(id);
     }
   }
 
-  // the checklist for one hike, null while it's still loading
+  // one hike's checklist, null while loading
   List<GearItem>? gearFor(String hikeId) => _gear[hikeId];
 
   // true if that hike's checklist couldn't load
@@ -71,13 +71,13 @@ class GearProvider extends ChangeNotifier {
     listenTo(hikeId);
   }
 
-  // the gear you're bringing on one hike, for "Your gear: First-aid kit · Packed"
+  // your gear on one hike, for the my hikes line
   List<GearItem> claimedByMe(String hikeId) => [
     for (final item in _gear[hikeId] ?? const <GearItem>[])
       if (item.claimedById == _userId) item,
   ];
 
-  // runs when you tap claim, hands back a message if it didn't work
+  // claim tap, returns a message if it failed
   Future<String?> claim(String hikeId, String gearId) async {
     final userId = _userId;
     if (userId == null) return null;
@@ -94,27 +94,27 @@ class GearProvider extends ChangeNotifier {
     }
   }
 
-  // runs when you tap a checkbox, only the person who claimed it can check it off
+  // checkbox tap, only the claimer can check it
   Future<void> togglePacked(String hikeId, GearItem item) async {
     if (!item.canPack(_userId)) return;
     try {
       await _repository.setPacked(hikeId, item.id, !item.packed);
     } catch (_) {
-      // the live list puts the checkbox back the way it really is
+      // the live list fixes the checkbox
     }
   }
 
-  // hands back an item you claimed but haven't packed
+  // unclaims something you haven't packed
   Future<void> unclaim(String hikeId, GearItem item) async {
     if (!item.canUnclaim(_userId)) return;
     try {
       await _repository.unclaimGear(hikeId, item.id);
     } catch (_) {
-      // same here, the live list shows what's really saved
+      // same, the live list shows what's saved
     }
   }
 
-  // takes an item off the list, the host can remove anything, others only their own unclaimed items
+  // removes an item if you're allowed
   Future<bool> remove(
     String hikeId,
     GearItem item, {
@@ -129,7 +129,7 @@ class GearProvider extends ChangeNotifier {
     }
   }
 
-  // runs from the add a shared item popup, adds the item as unclaimed
+  // from the add item popup, adds it unclaimed
   Future<bool> add(String hikeId, String name) async {
     final userId = _userId;
     final cleanName = name.trim();

@@ -1,14 +1,13 @@
 import 'dart:math';
 
-// week 4: turns a walking route and its elevations into the miles and feet for the create hike form
-// the route comes from google's routes api and the heights from google's elevation api
+// week 4: route and heights into miles and feet
 
-// how far apart the meeting spot and trail can be before the guess stops making sense
+// max gap between the meeting spot and trail
 const maxOneWayMeters = 25000.0;
-// how many heights we ask for, one elevation request covers them all
+// how many heights we ask for
 const maxElevationPoints = 100;
 
-// the guess itself, a round trip from the meeting spot to the trail and back
+// the round trip guess
 class TrailEstimate {
   const TrailEstimate({required this.miles, required this.gainFeet});
 
@@ -19,15 +18,15 @@ class TrailEstimate {
   String get milesText => miles.toStringAsFixed(1);
 }
 
-// one walking route, its length in meters and the points along it as [lat, lng]
+// one walking route, meters and [lat, lng] points
 class WalkingRoute {
   const WalkingRoute({required this.meters, required this.points});
 
   final double meters;
   final List<List<double>> points;
 
-  // reads the first route out of the routes api answer, null if there isn't one
-  // google sends back an empty answer when it can't find a walking route
+  // first route from the answer, null if none
+  // google sends {} when there's no route
   static WalkingRoute? fromJson(Map<String, dynamic> json) {
     final routes = json['routes'] as List? ?? [];
     if (routes.isEmpty) return null;
@@ -38,7 +37,7 @@ class WalkingRoute {
     if (meters == null || coords.isEmpty) return null;
     return WalkingRoute(
       meters: meters.toDouble(),
-      // the answer lists points as [lng, lat], we flip them to [lat, lng]
+      // flips [lng, lat] to [lat, lng]
       points: [
         for (final c in coords)
           [((c as List)[1] as num).toDouble(), (c[0] as num).toDouble()],
@@ -47,7 +46,7 @@ class WalkingRoute {
   }
 }
 
-// picks evenly spaced points along the route, always keeping the first and last
+// evenly spaced points, keeps the first and last
 List<List<double>> samplePoints(
   List<List<double>> points, [
   int max = maxElevationPoints,
@@ -59,11 +58,11 @@ List<List<double>> samplePoints(
   ];
 }
 
-// height data has some noise, so a winding path can jump up and down a little
-// we smooth it out and ignore wiggles smaller than this before adding up the climbs
+// height data is noisy
+// so we smooth it and skip tiny wiggles
 const minClimbMeters = 10.0;
 
-// adds up every real climb along the way out, downhill bits don't count
+// adds up the climbs on the way out
 int climbFeet(List<double> elevationsMeters) {
   final heights = smoothHeights(elevationsMeters);
   if (heights.isEmpty) return 0;
@@ -80,8 +79,8 @@ int climbFeet(List<double> elevationsMeters) {
   return (meters * 3.28084).round();
 }
 
-// each height becomes the average of itself and up to 4 neighbors on each side
-// short lists are left alone since there's nothing to smooth
+// each height averages with up to 4 neighbors each side
+// short lists stay as they are
 List<double> smoothHeights(List<double> heights) {
   final reach = min(4, heights.length ~/ 20);
   return [
@@ -95,7 +94,7 @@ List<double> smoothHeights(List<double> heights) {
 double _average(List<double> values) =>
     values.reduce((a, b) => a + b) / values.length;
 
-// the full guess, null when the route is too short or too long to be a real hike
+// full guess, null if the route is too short or long
 TrailEstimate? estimateFrom(WalkingRoute route, List<double> elevationsMeters) {
   if (route.meters < 100 || route.meters > maxOneWayMeters) return null;
   final roundTripMiles = route.meters * 2 / 1609.344;
@@ -105,7 +104,7 @@ TrailEstimate? estimateFrom(WalkingRoute route, List<double> elevationsMeters) {
   );
 }
 
-// reads the heights out of google's elevation answer, throws if google said no
+// reads heights, throws if google said no
 List<double> elevationsFromJson(Map<String, dynamic> json) {
   if (json['status'] != 'OK') throw Exception('elevation ${json['status']}');
   final results = json['results'] as List? ?? [];

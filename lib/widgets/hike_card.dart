@@ -8,7 +8,7 @@ import '../theme/app_theme.dart';
 import 'pill_label.dart';
 import 'hike_photo.dart';
 
-// one hike card on all hikes and my hikes, tap it to open the details screen
+// one hike card, tap to open details
 class HikeCard extends StatelessWidget {
   const HikeCard({
     super.key,
@@ -28,11 +28,10 @@ class HikeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    // week 3: the host's name now comes from the users table
-    // week 4: it's saved right on the hike document
+    // week 4: host name is saved on the hike
     final hostName = hike.hostName;
 
-    // makes the whole card tappable, not just the view hike link
+    // whole card is tappable
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
@@ -42,7 +41,7 @@ class HikeCard extends StatelessWidget {
           _photo(context),
           const SizedBox(height: 14),
 
-          // orange date and time line under the photo
+          // date and time line
           Text(
             hike.shortDateLine,
             style: text.labelLarge?.copyWith(
@@ -53,8 +52,8 @@ class HikeCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
 
-          // hike title, trail and city, and the miles, gain and service line
-          // week 4: the second line says where the crew meets
+          // title and the stats line
+          // week 4: second line is the meeting spot
           Text(hike.title, style: text.titleLarge),
           const SizedBox(height: 4),
           Text(hike.meetLine, style: text.bodyMedium),
@@ -67,7 +66,7 @@ class HikeCard extends StatelessWidget {
               color: AppColors.darkGreen,
             ),
           ),
-          // week 4: how far away it is, only with the near me chip on
+          // week 4: distance, only with near me on
           if (distance != null) ...[
             const SizedBox(height: 6),
             Row(
@@ -78,7 +77,7 @@ class HikeCard extends StatelessWidget {
               ],
             ),
           ],
-          // week 2: your gear line, only on my hikes when you've claimed something
+          // week 2: your gear line on my hikes
           if (note != null) ...[
             const SizedBox(height: 8),
             Text(note!, style: text.bodyMedium),
@@ -86,7 +85,7 @@ class HikeCard extends StatelessWidget {
           const SizedBox(height: 12),
           const Divider(),
 
-          // bottom row of the card, "8 going · Hosted by Joshua" and the view hike link
+          // going count, host and the view hike link
           Row(
             children: [
               Expanded(
@@ -103,16 +102,16 @@ class HikeCard extends StatelessWidget {
     );
   }
 
-  // the card's photo with the difficulty pill top left and the bookmark top right
+  // photo with the difficulty pill and bookmark
   Widget _photo(BuildContext context) {
     final provider = context.watch<HikesProvider>();
     final saved = provider.isSaved(hike.id);
 
     return Stack(
       children: [
-        // week 4: the trail's real photo when places has one
+        // week 4: trail photo from places
         HikePhoto(hike: hike, height: 210, radius: 16),
-        // difficulty pill top left, with the joined pill next to it on my hikes
+        // difficulty pill, plus joined on my hikes
         Positioned(
           top: 14,
           left: 14,
@@ -131,7 +130,7 @@ class HikeCard extends StatelessWidget {
           ),
         ),
 
-        // white bookmark button in the top right of the photo, fills in when saved
+        // bookmark button, filled when saved
         Positioned(
           top: 10,
           right: 10,

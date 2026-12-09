@@ -6,9 +6,9 @@ import 'hike_stats_row.dart';
 import 'meeting_spot_card.dart';
 import 'weather_card.dart';
 
-// details tab, the three stats, the meeting spot card and the plan
-// week 3: plus the weather card under the meeting spot
-// week 4: moved out of the details screen to keep it short, and the who's going list at the bottom
+// details tab, stats, meeting spot and plan
+// week 3: plus the weather card
+// week 4: own file now, plus who's going
 class DetailsTab extends StatelessWidget {
   const DetailsTab({super.key, required this.hike});
 
@@ -30,7 +30,7 @@ class DetailsTab extends StatelessWidget {
           WeatherCard(hike: hike),
           const SizedBox(height: 28),
         ],
-        // "The plan" heading and the plan text at the bottom of the details tab
+        // "The plan" heading and text
         Text('The plan', style: text.titleLarge),
         const SizedBox(height: 8),
         Text(hike.planText, style: text.bodyMedium?.copyWith(fontSize: 16)),

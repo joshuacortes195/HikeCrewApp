@@ -2,9 +2,9 @@ import 'dart:math';
 
 import 'hike.dart';
 
-// week 4: how far away hikes are, for the near me chip on all hikes
+// week 4: distances for the near me chip
 
-// miles between two spots on the earth, the haversine formula
+// miles between two points, haversine
 double milesBetween(double lat1, double lng1, double lat2, double lng2) {
   const earthMiles = 3958.8;
   double rad(double degrees) => degrees * pi / 180;
@@ -16,13 +16,13 @@ double milesBetween(double lat1, double lng1, double lat2, double lng2) {
   return earthMiles * 2 * atan2(sqrt(a), sqrt(1 - a));
 }
 
-// miles from the phone to a hike, null if the hike has no coordinates
+// miles from you to a hike, null without coordinates
 double? milesTo(Hike hike, double lat, double lng) {
   if (!hike.hasCoordinates) return null;
   return milesBetween(lat, lng, hike.latitude!, hike.longitude!);
 }
 
-// closest hikes first, hikes without coordinates go to the end in their old order
+// closest first, no coordinates go last
 List<Hike> sortByDistance(List<Hike> hikes, double lat, double lng) {
   final known = hikes.where((h) => h.hasCoordinates).toList()
     ..sort((a, b) => milesTo(a, lat, lng)!.compareTo(milesTo(b, lat, lng)!));

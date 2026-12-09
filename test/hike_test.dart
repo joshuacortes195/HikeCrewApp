@@ -3,8 +3,8 @@ import 'package:hike_crew/models/hike.dart';
 
 import 'test_hikes.dart';
 
-// makes a fake hike with just the miles and feet we want to test
-// week 4: built with the shared test helper
+// fake hike with just miles and feet
+// week 4: uses the shared helper
 Hike _hike(double miles, int feet) => testHike(
   miles: miles,
   feet: feet,
@@ -13,7 +13,7 @@ Hike _hike(double miles, int feet) => testHike(
 );
 
 void main() {
-  // checks the difficulty pill shows the right level for different hikes
+  // difficulty pill levels
   test('the card says where to meet when the trail is the title', () {
     final hike = testHike(
       title: 'Mount Rubidoux',
@@ -21,7 +21,7 @@ void main() {
       placeName: 'Mount Rubidoux Parking',
     );
     expect(hike.meetLine, 'Meet at Mount Rubidoux Parking');
-    // older hikes with their own trail name keep both
+    // old hikes keep their trail name
     expect(testHike().meetLine, 'Test trail · Parking lot');
   });
 
@@ -46,17 +46,17 @@ void main() {
     expect(difficultyFor(9, 300), Difficulty.hard);
   });
 
-  // week 2: going count comes from the crew list, not a stored number
+  // week 2: going count comes from the crew list
   test('going count is the size of the crew list', () {
     expect(_hike(4.6, 850).goingCount, 2);
   });
 
-  // checks the orange date line on the hike cards reads right
+  // date line on cards
   test('date line reads like the design', () {
     expect(_hike(4.6, 850).shortDateLine, 'SAT, NOV 7 · 7:00 AM');
   });
 
-  // week 4: the meeting spot uses the picked place name, or the typed text if there isn't one
+  // week 4: meeting spot uses the place name or typed text
   test('spot name prefers the picked place', () {
     expect(testHike(location: 'the lot').spotName, 'the lot');
     expect(

@@ -4,14 +4,14 @@ import 'package:http/http.dart' as http;
 
 import '../models/nws.dart';
 
-// week 4: talks to the national weather service at api.weather.gov, free with no key
-// it only covers the united states, so a spot anywhere else gets no answer
+// week 4: national weather service, free, no key
+// us only
 class NwsService {
   NwsService({http.Client? client}) : _client = client ?? http.Client();
 
   final http.Client _client;
   static const _timeout = Duration(seconds: 10);
-  // nws asks every app to say who it is, no personal email in here
+  // nws wants every app to say who it is
   static const _headers = {
     'User-Agent': 'HikeCrew student project',
     'Accept': 'application/geo+json',
@@ -21,7 +21,7 @@ class NwsService {
   String _point(double lat, double lng) =>
       '${lat.toStringAsFixed(4)},${lng.toStringAsFixed(4)}';
 
-  // gets one answer and reads the json, throws if it didn't work
+  // gets one response, throws if it failed
   Future<Map<String, dynamic>> _get(Uri url) async {
     final response = await _client
         .get(url, headers: _headers)
@@ -32,8 +32,8 @@ class NwsService {
     return jsonDecode(response.body) as Map<String, dynamic>;
   }
 
-  // looks up the spot, hands back the hourly forecast link
-  // throws with 404 when the spot is outside the us
+  // finds the hourly forecast link for a spot
+  // 404 means outside the us
   Future<String> hourlyLink(double lat, double lng) async {
     final json = await _get(
       Uri.https('api.weather.gov', '/points/${_point(lat, lng)}'),
@@ -43,7 +43,7 @@ class NwsService {
     return link;
   }
 
-  // looks up active alerts for the hike coordinates
+  // active alerts for the hike spot
   Future<List<NwsAlert>> activeAlerts(double lat, double lng) async {
     final json = await _get(
       Uri.https('api.weather.gov', '/alerts/active', {
@@ -53,13 +53,13 @@ class NwsService {
     return NwsAlert.listFromJson(json);
   }
 
-  // the hour by hour forecast from the link the points lookup gave us
+  // the hourly forecast from that link
   Future<List<NwsPeriod>> hourly(String link) async {
     return NwsPeriod.listFromJson(await _get(Uri.parse(link)));
   }
 }
 
-// week 4: nws said no, the status code tells us why, 404 means outside the us
+// week 4: nws error, 404 means outside the us
 class NwsException implements Exception {
   NwsException(this.statusCode);
   final int statusCode;

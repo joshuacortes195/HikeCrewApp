@@ -1,7 +1,7 @@
-// week 3: the forecast window and the go or check rule for the weather card
-// week 4: the forecast itself comes from the national weather service now, see nws.dart
+// week 3: forecast window and the go or check rule
+// week 4: the forecast itself is in nws.dart
 
-// week 4: the nws hour by hour forecast reaches about 6 and a half days out
+// week 4: nws hourly goes about 6 and a half days out
 const forecastDays = 6;
 
 // true if the hike is close enough for a real forecast
@@ -22,8 +22,8 @@ class WeatherCheck {
   String get label => isGo ? 'GO' : 'CHECK';
 }
 
-// the go rule, rain under 40 percent, wind under 25 mph and a high between 40 and 95, otherwise the main reason why not
-// week 4: tempLabel lets the hourly nws forecast say "at the start" instead of "high of"
+// go means rain under 40%, wind under 25 mph, high 40 to 95
+// week 4: tempLabel says "at the start" for hourly data
 WeatherCheck weatherCheck({
   required int rainChance,
   required double windMph,

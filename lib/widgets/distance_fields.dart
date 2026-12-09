@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'labeled_field.dart';
 
-// week 2: the miles and elevation gain boxes side by side on the create hike form
+// week 2: miles and gain boxes
 class DistanceFields extends StatelessWidget {
   const DistanceFields({
     super.key,
@@ -14,7 +14,7 @@ class DistanceFields extends StatelessWidget {
 
   final TextEditingController miles;
   final TextEditingController feet;
-  // the form tells us if each box has a real number in it
+  // the form says if each box is valid
   final bool milesValid;
   final bool feetValid;
 

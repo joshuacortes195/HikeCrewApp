@@ -5,7 +5,7 @@ import 'package:hike_crew/models/hike.dart';
 
 import 'test_hikes.dart';
 
-// week 4: a hike turned into a firestore document and back should come out the same
+// week 4: hike to doc and back stays the same
 void main() {
   test('hike survives the trip to a document and back', () {
     final hike = testHike(

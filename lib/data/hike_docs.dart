@@ -2,9 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/hike.dart';
 
-// week 4: turns hikes into firestore documents and back again, took over from the old sqlite rows file
+// week 4: hikes to firestore docs and back
 
-// a hike as a firestore document, createdAt gets added by the repository when it's first saved
+// a hike as a firestore doc
 Map<String, dynamic> hikeToMap(Hike hike) => {
   'hostId': hike.hostId,
   'hostName': hike.hostName,
@@ -27,7 +27,7 @@ Map<String, dynamic> hikeToMap(Hike hike) => {
   'participantNames': hike.participantNames,
 };
 
-// week 4: just the fields the host can change in manage hike, the crew and createdAt stay as they are
+// week 4: just the fields manage hike can change
 Map<String, dynamic> editableFields(Hike hike) {
   final all = hikeToMap(hike);
   for (final key in [
@@ -42,7 +42,7 @@ Map<String, dynamic> editableFields(Hike hike) {
   return all;
 }
 
-// builds a hike back from its document, with safe defaults so one bad field can't crash the list
+// builds a hike from its doc, safe defaults for bad fields
 Hike hikeFromMap(String id, Map<String, dynamic> data) {
   return Hike(
     id: id,
@@ -69,12 +69,12 @@ Hike hikeFromMap(String id, Map<String, dynamic> data) {
     participantNames: Map<String, String>.from(
       data['participantNames'] as Map? ?? {},
     ),
-    // null for a moment after creating, until the server stamps the time
+    // null until the server stamps it
     createdAt: (data['createdAt'] as Timestamp?)?.toDate(),
   );
 }
 
-// reads the cell service name, falls back to limited if it's missing or unknown
+// reads cell service, defaults to limited
 CellService _cellService(Object? name) {
   for (final value in CellService.values) {
     if (value.name == name) return value;

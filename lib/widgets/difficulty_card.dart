@@ -5,7 +5,7 @@ import '../theme/app_theme.dart';
 import 'lime_card.dart';
 import 'pill_label.dart';
 
-// week 2: lime overall difficulty card on the create hike form, the pill changes as you type miles and gain
+// week 2: difficulty card on the form, updates as you type
 class DifficultyCard extends StatelessWidget {
   const DifficultyCard({super.key, required this.miles, required this.feet});
 
@@ -20,7 +20,7 @@ class DifficultyCard extends StatelessWidget {
     return LimeCard(
       child: Row(
         children: [
-          // title and the hint about how it's worked out
+          // title and hint
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,6 +1,6 @@
 import 'forecast.dart';
 
-// week 4: the weather for the hike in the shape the weather card uses, from the national weather service
+// week 4: the hike hour's weather for the card
 class Conditions {
   const Conditions({
     required this.tempF,

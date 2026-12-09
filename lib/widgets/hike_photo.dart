@@ -5,8 +5,8 @@ import '../models/hike.dart';
 import '../providers/photo_provider.dart';
 import '../theme/app_theme.dart';
 
-// week 4: a hike's photo, the real google places photo of the trail
-// says image loading while it comes in, and couldn't find image if there isn't one
+// week 4: the trail's google places photo
+// says image loading or couldn't find image
 class HikePhoto extends StatelessWidget {
   const HikePhoto({
     super.key,
@@ -26,7 +26,7 @@ class HikePhoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final photos = context.watch<PhotoProvider>();
-    // asking for the photo starts the lookup, so this goes before the loading check
+    // asking starts the lookup, so it goes first
     final photo = photos.photoFor(hike.photoPlaceId);
     final loading = _message(context, 'Image loading');
     final missing = _message(context, 'Couldn\'t find image');
@@ -41,7 +41,7 @@ class HikePhoto extends StatelessWidget {
             : Stack(
                 fit: StackFit.expand,
                 children: [
-                  // the real photo, says image loading until it's downloaded
+                  // the photo, image loading until it downloads
                   Image.network(
                     photo.url,
                     fit: BoxFit.cover,
@@ -50,7 +50,7 @@ class HikePhoto extends StatelessWidget {
                         frame == null ? loading : child,
                     errorBuilder: (context, error, stack) => missing,
                   ),
-                  // who took it, google asks apps to show this with every photo
+                  // photographer credit google asks for
                   if (showCredit && photo.credit.isNotEmpty)
                     Positioned(
                       right: 8,
@@ -63,7 +63,7 @@ class HikePhoto extends StatelessWidget {
     );
   }
 
-  // plain box with just a line of text in the middle, no pictures
+  // plain box with one line of text
   Widget _message(BuildContext context, String message) {
     return Container(
       color: AppColors.border,
@@ -78,7 +78,7 @@ class HikePhoto extends StatelessWidget {
     );
   }
 
-  // small dark label with the photographer's name
+  // photographer label
   Widget _credit(BuildContext context, String name) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),

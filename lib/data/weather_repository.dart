@@ -3,7 +3,7 @@ import '../models/nws.dart';
 import '../models/weather_status.dart';
 import 'nws_service.dart';
 
-// week 4: everything the weather card shows for one hike
+// week 4: what the weather card shows for a hike
 class WeatherReport {
   const WeatherReport({
     required this.conditions,
@@ -16,14 +16,14 @@ class WeatherReport {
   final WeatherStatus status;
 }
 
-// week 4: everything weather comes from the national weather service
-// one points lookup, then the hour by hour forecast and the active alerts at the same time
+// week 4: all weather comes from nws
+// one points lookup, then forecast and alerts together
 class WeatherRepository {
   WeatherRepository({NwsService? nws}) : _nws = nws ?? NwsService();
 
   final NwsService _nws;
 
-  // throws if nws doesn't know the spot (outside the us) or has no forecast for the hike hour
+  // throws if nws doesn't cover the spot or the hour
   Future<WeatherReport> load(double lat, double lng, DateTime when) async {
     final link = await _nws.hourlyLink(lat, lng);
     final hourlyCall = _nws.hourly(link);
@@ -38,7 +38,7 @@ class WeatherRepository {
     );
   }
 
-  // the active alerts, null if that call failed so we never claim there are none by mistake
+  // null if alerts failed, so we never say none by mistake
   Future<List<NwsAlert>?> _tryAlerts(double lat, double lng) async {
     try {
       return await _nws.activeAlerts(lat, lng);

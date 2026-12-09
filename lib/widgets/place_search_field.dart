@@ -4,8 +4,8 @@ import '../providers/place_search_provider.dart';
 import '../theme/app_theme.dart';
 import 'labeled_field.dart';
 
-// week 4: a google places search box on create hike and manage hike, used for the trail and the meeting spot
-// it searches as you type and shows the matches in a list under the box
+// week 4: places search box for the trail and meeting spot
+// searches as you type, matches show below
 class PlaceSearchField extends StatelessWidget {
   const PlaceSearchField({
     super.key,
@@ -26,7 +26,7 @@ class PlaceSearchField extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onPicked; // runs after a place is picked
 
-  // puts the picked place's name in the box
+  // puts the picked name in the box
   Future<void> _pick(BuildContext context, int index) async {
     FocusScope.of(context).unfocus();
     final name = await search.pick(search.suggestions[index]);
@@ -37,7 +37,7 @@ class PlaceSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // redraws whenever the search has new matches or a pick
+    // redraws on new matches or a pick
     return ListenableBuilder(
       listenable: search,
       builder: (context, _) => _box(context),
@@ -52,7 +52,7 @@ class PlaceSearchField extends StatelessWidget {
       children: [
         FieldLabel(label),
         const SizedBox(height: 8),
-        // the box itself, every keystroke goes to the search
+        // the box, keystrokes go to the search
         TextFormField(
           controller: controller,
           onChanged: search.onTyped,
@@ -61,7 +61,7 @@ class PlaceSearchField extends StatelessWidget {
           decoration: InputDecoration(
             hintText: hint,
             prefixIcon: Icon(icon),
-            // small spinner on the right while places is answering
+            // spinner while places answers
             suffixIcon: search.searching
                 ? const Padding(
                     padding: EdgeInsets.all(14),
@@ -102,7 +102,7 @@ class PlaceSearchField extends StatelessWidget {
             ),
           ),
 
-        // the picked place's address, so you know it found the right one
+        // the picked address so you know it's right
         if (search.picked != null) ...[
           const SizedBox(height: 6),
           Row(
@@ -120,7 +120,7 @@ class PlaceSearchField extends StatelessWidget {
           ),
         ],
 
-        // places isn't working, you can still type a spot
+        // places is down, you can still type
         if (search.unavailable) ...[
           const SizedBox(height: 6),
           Text(

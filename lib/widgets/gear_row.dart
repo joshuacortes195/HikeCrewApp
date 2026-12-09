@@ -4,8 +4,8 @@ import 'package:provider/provider.dart';
 import '../models/gear_item.dart';
 import '../providers/gear_provider.dart';
 
-// week 2: one row on the shared checklist, the checkbox, the item name, who has it and the claim button
-// week 4: canClaim is false for people who haven't joined, firestore wouldn't let them anyway
+// week 2: one checklist row
+// week 4: canClaim is false if you haven't joined
 class GearRow extends StatelessWidget {
   const GearRow({
     super.key,
@@ -20,7 +20,7 @@ class GearRow extends StatelessWidget {
   final bool canClaim;
   final bool isHost; // week 4: the host can remove any item
 
-  // the grey line under the name, like You · Packed, Maya · Not packed or Unclaimed
+  // grey line like You · Packed or Unclaimed
   String _statusLine(String? userId) {
     if (!item.isClaimed) return 'Unclaimed';
     final who = item.canPack(userId)
@@ -29,7 +29,7 @@ class GearRow extends StatelessWidget {
     return '$who · ${item.packed ? 'Packed' : 'Not packed'}';
   }
 
-  // week 4: claims it and shows a message if someone beat you to it
+  // week 4: claims it, says if someone beat you
   Future<void> _claim(BuildContext context, GearProvider gear) async {
     final messenger = ScaffoldMessenger.of(context);
     final problem = await gear.claim(hikeId, item.id);
@@ -38,7 +38,7 @@ class GearRow extends StatelessWidget {
     }
   }
 
-  // week 4: asks first, then takes the item off the list
+  // week 4: asks, then removes it
   Future<void> _remove(BuildContext context, GearProvider gear) async {
     final messenger = ScaffoldMessenger.of(context);
     final sure = await showDialog<bool>(
@@ -76,14 +76,14 @@ class GearRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       child: Row(
         children: [
-          // only the person who claimed it can check it off, everyone else sees it greyed out
+          // only the claimer can check it
           Checkbox(
             value: item.packed,
             onChanged: mine ? (_) => gear.togglePacked(hikeId, item) : null,
           ),
           const SizedBox(width: 4),
 
-          // item name with who's bringing it underneath
+          // name and who's bringing it
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -95,7 +95,7 @@ class GearRow extends StatelessWidget {
             ),
           ),
           _trailing(context, gear),
-          // week 4: the trash button, only on items you're allowed to remove
+          // week 4: trash button if you can remove it
           if (item.canRemove(userId, isHost: isHost))
             IconButton(
               onPressed: () => _remove(context, gear),
@@ -107,8 +107,8 @@ class GearRow extends StatelessWidget {
     );
   }
 
-  // right side of the row, a claim button if nobody has it, or "Claimed" if someone else hasn't packed it yet
-  // week 4: or unclaim on your own item before it's packed
+  // claim button, or Claimed if someone else has it
+  // week 4: or unclaim on yours before packing
   Widget _trailing(BuildContext context, GearProvider gear) {
     if (!item.isClaimed) {
       if (!canClaim) return const SizedBox.shrink();

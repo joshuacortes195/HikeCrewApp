@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_theme.dart';
 
-// small pill, lime by default, the difficulty label on photos, the joined pill and the crew pill on the profile
+// small pill, lime by default
 class PillLabel extends StatelessWidget {
   const PillLabel({
     super.key,

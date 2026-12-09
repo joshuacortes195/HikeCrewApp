@@ -4,7 +4,7 @@ import '../models/hike.dart';
 import '../theme/app_theme.dart';
 import 'pill_label.dart';
 
-// week 4: "Who's going" on the details tab, everyone who joined by name with the host marked
+// week 4: who's going, host marked
 class GoingSection extends StatelessWidget {
   const GoingSection({super.key, required this.hike});
 
@@ -13,7 +13,7 @@ class GoingSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    // the host first, then everyone else in the order they joined
+    // host first, then join order
     final ids = [
       hike.hostId,
       ...hike.participantIds.where((id) => id != hike.hostId),
@@ -24,7 +24,7 @@ class GoingSection extends StatelessWidget {
       children: [
         Text('Who\'s going', style: text.titleLarge),
         const SizedBox(height: 8),
-        // one row per person, their initial, their name and a host pill for the host
+        // initial, name and host pill
         for (final id in ids)
           ListTile(
             contentPadding: EdgeInsets.zero,
@@ -46,7 +46,7 @@ class GoingSection extends StatelessWidget {
     );
   }
 
-  // the person's name from the hike, the host's name if it's them
+  // their name from the hike
   String _name(String id) {
     final name = hike.participantNames[id] ?? '';
     if (name.isNotEmpty) return name;

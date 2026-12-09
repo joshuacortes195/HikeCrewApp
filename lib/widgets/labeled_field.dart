@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_theme.dart';
 
-// a label with a text box under it, the login fields and every box on the create hike form
+// label with a text box under it
 class LabeledField extends StatelessWidget {
   const LabeledField({
     super.key,
@@ -21,15 +21,15 @@ class LabeledField extends StatelessWidget {
   final String label;
   final TextEditingController controller;
   final TextInputType? keyboardType;
-  // week 2: the error line under the box on the create hike form
+  // week 2: error line under the box
   final FormFieldValidator<String>? validator;
-  // week 2: the date and time boxes open a picker instead of the keyboard
+  // week 2: date and time open pickers
   final bool readOnly;
   final VoidCallback? onTap;
   final Widget? suffixIcon;
   // week 4: hides the letters in the password boxes
   final bool obscureText;
-  // week 4: the plan box on create hike is a few lines tall
+  // week 4: the plan box is a few lines tall
   final int maxLines;
 
   @override
@@ -47,7 +47,7 @@ class LabeledField extends StatelessWidget {
           onTap: onTap,
           obscureText: obscureText,
           maxLines: maxLines,
-          // week 3: no light example text inside the box
+          // week 3: no hint text
           decoration: InputDecoration(suffixIcon: suffixIcon),
         ),
       ],
@@ -55,7 +55,7 @@ class LabeledField extends StatelessWidget {
   }
 }
 
-// the bold green label above a box, like "Email" or "Cell service"
+// bold label above a box
 class FieldLabel extends StatelessWidget {
   const FieldLabel(this.text, {super.key});
 

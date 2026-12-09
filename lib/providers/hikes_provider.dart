@@ -7,8 +7,8 @@ import '../models/app_user.dart';
 import '../models/hike.dart';
 import '../models/hike_filter.dart';
 
-// the app's shared memory, the hike list, who's going, which chip is picked, search and bookmarks
-// week 4: listens to firestore so changes from other phones show up on their own, the gear moved to its own provider
+// shared app state, hikes, filters, search and bookmarks
+// week 4: live from firestore, gear has its own provider
 class HikesProvider extends ChangeNotifier {
   HikesProvider(this._repository);
 
@@ -35,8 +35,8 @@ class HikesProvider extends ChangeNotifier {
   String? get userId => _userId;
   String get userName => _userName;
 
-  // week 3: runs whenever someone logs in or out, swaps in that person's bookmarks
-  // week 4: starts or stops the live firestore listeners
+  // week 3: on log in or out, loads that person's bookmarks
+  // week 4: starts or stops the firestore listeners
   void setUser(AppUser? user) {
     _userName = user?.name ?? '';
     if (user?.id == _userId) return;
@@ -51,7 +51,7 @@ class HikesProvider extends ChangeNotifier {
     if (_userId != null) _listen();
   }
 
-  // week 4: listens to every hike and your bookmarks, the spinner shows until the first answer
+  // week 4: listens to hikes and bookmarks, spinner until first data
   void _listen() {
     final userId = _userId!;
     _isLoading = true;
@@ -75,7 +75,7 @@ class HikesProvider extends ChangeNotifier {
     }, onError: (_) {});
   }
 
-  // week 4: cancels the listeners when you log out
+  // week 4: stops listening on log out
   void _stopListening() {
     _hikesSub?.cancel();
     _savedSub?.cancel();
@@ -83,7 +83,7 @@ class HikesProvider extends ChangeNotifier {
     _savedSub = null;
   }
 
-  // week 4: the try again button when the hikes couldn't load
+  // week 4: try again when hikes didn't load
   void retry() {
     if (_userId == null) return;
     _stopListening();
@@ -91,7 +91,7 @@ class HikesProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // week 4: runs a save, hands back false if it failed so the screen can say so
+  // week 4: runs a save, false if it failed
   Future<bool> _save(Future<void> Function() write) async {
     try {
       await write();
@@ -104,8 +104,8 @@ class HikesProvider extends ChangeNotifier {
   // week 4: hikes that aren't cancelled, soonest first
   List<Hike> get _live => _sorted(_hikes.where((h) => !h.isCancelled));
 
-  // the cards the all hikes screen actually shows, after the chip and search bar filter them
-  // week 4: only upcoming hikes, since anyone can post now and old ones would pile up
+  // what all hikes shows after chips and search
+  // week 4: upcoming only so old ones don't pile up
   List<Hike> get visibleHikes => filterHikes(
     _live.where((h) => h.isUpcoming).toList(),
     search: _searchText,
@@ -114,30 +114,30 @@ class HikesProvider extends ChangeNotifier {
     savedIds: _savedIds,
   );
 
-  // week 4: true when there are no hikes at all yet, not just none for this filter
+  // week 4: true when there are no hikes at all
   bool get noHikesYet => !_live.any((h) => h.isUpcoming);
 
-  // runs when you tap a chip on the all hikes screen, filters the list by difficulty
+  // difficulty chip tap
   void selectDifficulty(Difficulty? difficulty) {
     _selectedDifficulty = difficulty;
     _savedOnly = false;
     notifyListeners();
   }
 
-  // week 3: runs when you tap the saved chip, shows only your bookmarked hikes
+  // week 3: saved chip tap, bookmarks only
   void showSaved() {
     _selectedDifficulty = null;
     _savedOnly = true;
     notifyListeners();
   }
 
-  // runs as you type in the all hikes search bar, narrows the list
+  // search bar typing
   void search(String text) {
     _searchText = text.trim();
     notifyListeners();
   }
 
-  // week 2: finds one hike by id, the details screen uses this so it always shows the latest version
+  // week 2: one hike by id so details stays current
   Hike? hikeById(String hikeId) {
     for (final hike in _hikes) {
       if (hike.id == hikeId) return hike;
@@ -145,28 +145,28 @@ class HikesProvider extends ChangeNotifier {
     return null;
   }
 
-  // week 4: ids of every hike you're part of, the gear provider listens to these for your gear line
+  // week 4: ids of your hikes, for the gear provider
   List<String> get myHikeIds => [
     for (final h in _live)
       if (h.isJoinedBy(_userId)) h.id,
   ];
 
-  // week 2: the you are going cards on my hikes, upcoming hikes you joined, soonest first
+  // week 2: you are going, upcoming, soonest first
   List<Hike> get upcomingJoined =>
       _live.where((h) => h.isUpcoming && h.isJoinedBy(_userId)).toList();
 
-  // week 2: the you are hosting cards on my hikes, upcoming hikes you host
+  // week 2: you are hosting, upcoming
   List<Hike> get hosting =>
       _live.where((h) => h.isUpcoming && h.isHostedBy(_userId)).toList();
 
-  // week 2: the past hikes toggle on my hikes, hikes you went on that already happened
+  // week 2: past hikes you went on
   List<Hike> get pastHikes => _live
       .where((h) => !h.isUpcoming && h.isJoinedBy(_userId))
       .toList()
       .reversed
       .toList();
 
-  // week 2: the hikes joined and hikes hosted numbers on the profile
+  // week 2: joined and hosted counts for the profile
   int get joinedCount => _live.where((h) => h.isJoinedBy(_userId)).length;
   int get hostedCount => _live.where((h) => h.isHostedBy(_userId)).length;
 
@@ -174,8 +174,8 @@ class HikesProvider extends ChangeNotifier {
   List<Hike> _sorted(Iterable<Hike> hikes) =>
       hikes.toList()..sort((a, b) => a.dateTime.compareTo(b.dateTime));
 
-  // week 2: runs when you tap join hike, adds you to the crew so the going count goes up
-  // week 4: firestore shows the change on this phone right away, then on everyone else's
+  // week 2: join hike, adds you to the crew
+  // week 4: shows here right away, then everywhere
   Future<bool> joinHike(String hikeId) async {
     final hike = hikeById(hikeId);
     final userId = _userId;
@@ -184,7 +184,7 @@ class HikesProvider extends ChangeNotifier {
     return _save(() => _repository.joinHike(hikeId, userId, _userName));
   }
 
-  // week 2: runs when you tap leave hike, takes you off the crew, the host can't leave their own hike
+  // week 2: leave hike, hosts can't leave
   Future<bool> leaveHike(String hikeId) async {
     final hike = hikeById(hikeId);
     final userId = _userId;
@@ -192,8 +192,8 @@ class HikesProvider extends ChangeNotifier {
     return _save(() => _repository.leaveHike(hikeId, userId));
   }
 
-  // week 2: adds the new hike from the create hike form
-  // week 4: you're the host and the first one going, hands back the new id or null if it failed
+  // week 2: adds a hike from the form
+  // week 4: you host it, returns the new id or null
   Future<String?> addHike(Hike hike) async {
     final userId = _userId;
     if (userId == null) return null;
@@ -208,21 +208,21 @@ class HikesProvider extends ChangeNotifier {
     }
   }
 
-  // week 4: saves the host's changes from manage hike, only the host can do this
+  // week 4: host saves edits from manage hike
   Future<bool> updateHike(Hike hike) async {
     final current = hikeById(hike.id);
     if (current == null || !current.isHostedBy(_userId)) return false;
     return _save(() => _repository.updateHike(hike));
   }
 
-  // week 4: the host cancels, it drops out of everyone's lists
+  // week 4: host cancels, it leaves every list
   Future<bool> cancelHike(String hikeId) async {
     final hike = hikeById(hikeId);
     if (hike == null || !hike.isHostedBy(_userId)) return false;
     return _save(() => _repository.cancelHike(hikeId));
   }
 
-  // week 4: after edit profile, puts your new name on every hike you're in
+  // week 4: puts your new name on your hikes
   Future<bool> renameInHikes(String name) async {
     final userId = _userId;
     if (userId == null) return false;
@@ -233,8 +233,8 @@ class HikesProvider extends ChangeNotifier {
 
   bool isSaved(String hikeId) => _savedIds.contains(hikeId);
 
-  // runs when you tap the bookmark on a hike card, saves or unsaves that hike
-  // week 3: bookmarks are saved per account
+  // bookmark tap, saves or unsaves
+  // week 3: bookmarks are per account
   Future<void> toggleSaved(String hikeId) async {
     final userId = _userId;
     if (userId == null) return;

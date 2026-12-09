@@ -4,9 +4,8 @@ import 'package:http/http.dart' as http;
 
 import '../models/trail_estimate.dart';
 
-// week 4: guesses a hike's distance and climb from the meeting spot to the trail
-// walking directions come from google's routes api and the heights from google's elevation api
-// both use the same google key as places
+// week 4: guesses distance and climb from the meeting spot to the trail
+// google routes for the path, elevation for the heights, same key as places
 class TrailService {
   TrailService({http.Client? client, String? key})
     : _client = client ?? http.Client(),
@@ -17,7 +16,7 @@ class TrailService {
   static const _envKey = String.fromEnvironment('PLACES_API_KEY');
   static const _timeout = Duration(seconds: 15);
 
-  // the round trip guess, null if there's no walking route between the two spots
+  // round trip guess, null if there's no walking route
   Future<TrailEstimate?> estimate({
     required double fromLat,
     required double fromLng,
@@ -31,8 +30,8 @@ class TrailService {
     return estimateFrom(route, heights);
   }
 
-  // walking directions, with every point along the way
-  // the field mask asks for just the length and the line so it stays in the cheapest tier
+  // walking route with every point
+  // just length and line so it stays cheap
   Future<WalkingRoute?> _walkingRoute(
     double fromLat,
     double fromLng,
@@ -57,7 +56,7 @@ class TrailService {
             'origin': spot(fromLat, fromLng),
             'destination': spot(toLat, toLng),
             'travelMode': 'WALK',
-            // plain [lng, lat] points instead of google's squashed polyline text
+            // plain [lng, lat] points, not an encoded polyline
             'polylineEncoding': 'GEO_JSON_LINESTRING',
           }),
         )
@@ -68,8 +67,8 @@ class TrailService {
     return WalkingRoute.fromJson(jsonDecode(response.body));
   }
 
-  // the height of each point in one request
-  // this api only takes the key in the link, so the link never gets printed or logged
+  // heights for every point in one request
+  // key goes in the url here, so the url never gets logged
   Future<List<double>> _elevations(List<List<double>> points) async {
     final url = Uri.https('maps.googleapis.com', '/maps/api/elevation/json', {
       'locations': points

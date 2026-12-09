@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'labeled_field.dart';
 
-// week 3: the date and time boxes on the create hike form, moved out of the form to keep it short
+// week 3: date and time boxes on the form
 class DateTimeFields extends StatelessWidget {
   const DateTimeFields({
     super.key,
@@ -16,13 +16,13 @@ class DateTimeFields extends StatelessWidget {
 
   final DateTime? date; // null until a day is picked
   final TimeOfDay? time;
-  // the form owns the text boxes so they get cleaned up with it
+  // the form owns the boxes
   final TextEditingController dateText;
   final TextEditingController timeText;
   final ValueChanged<DateTime> onDatePicked;
   final ValueChanged<TimeOfDay> onTimePicked;
 
-  // the date and time put together, null until both are picked
+  // date and time together, null until both are set
   DateTime? get _when {
     if (date == null || time == null) return null;
     return DateTime(
@@ -34,7 +34,7 @@ class DateTimeFields extends StatelessWidget {
     );
   }
 
-  // opens the calendar popup, past days are greyed out
+  // calendar popup, no past days
   Future<void> _pickDate(BuildContext context) async {
     final now = DateTime.now();
     final picked = await showDatePicker(
@@ -46,7 +46,7 @@ class DateTimeFields extends StatelessWidget {
     if (picked != null) onDatePicked(picked);
   }
 
-  // opens the clock popup, starts at 8 am since most hikes start early
+  // clock popup, starts at 8 am
   Future<void> _pickTime(BuildContext context) async {
     final picked = await showTimePicker(
       context: context,
@@ -59,7 +59,7 @@ class DateTimeFields extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // date box, tapping it opens the calendar
+        // date box opens the calendar
         LabeledField(
           label: 'Date',
           controller: dateText,
@@ -69,7 +69,7 @@ class DateTimeFields extends StatelessWidget {
           validator: (_) => _checkDate(),
         ),
         const SizedBox(height: 16),
-        // time box, tapping it opens the clock
+        // time box opens the clock
         LabeledField(
           label: 'Time',
           controller: timeText,
@@ -92,7 +92,7 @@ class DateTimeFields extends StatelessWidget {
     return null;
   }
 
-  // the time can't be missing, or already gone if the hike is today
+  // time can't be empty or already passed today
   String? _checkTime() {
     if (time == null) return 'Pick a start time';
     if (_when != null && _when!.isBefore(DateTime.now())) {

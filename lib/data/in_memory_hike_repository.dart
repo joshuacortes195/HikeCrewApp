@@ -4,10 +4,10 @@ import '../models/gear_item.dart';
 import '../models/hike.dart';
 import 'hike_repository.dart';
 
-// week 3: the old keep it in memory version, the tests use it so they don't need a real database
-// week 4: works like firestore now, every change gets sent out on a stream
+// week 3: in memory version for the tests
+// week 4: sends every change on a stream like firestore
 class InMemoryHikeRepository implements HikeRepository {
-  // week 4: starts empty, tests pass in the hikes they need
+  // week 4: starts empty, tests add their own hikes
   InMemoryHikeRepository({List<Hike> hikes = const []}) {
     for (final hike in hikes) {
       _hikes[hike.id] = hike;
@@ -23,7 +23,7 @@ class InMemoryHikeRepository implements HikeRepository {
   // tells every listener something changed
   void _changed() => _changes.add(null);
 
-  // sends the current value right away, then again after every change
+  // sends the current value now and after every change
   Stream<T> _watch<T>(T Function() read) async* {
     yield read();
     await for (final _ in _changes.stream) {
@@ -34,7 +34,7 @@ class InMemoryHikeRepository implements HikeRepository {
   @override
   Stream<List<Hike>> watchHikes() => _watch(() => _hikes.values.toList());
 
-  // remembers a new hike under a made up id
+  // saves a new hike under a fake id
   @override
   Future<String> addHike(Hike hike) async {
     final id = 'hike-${_nextId++}';
@@ -43,7 +43,7 @@ class InMemoryHikeRepository implements HikeRepository {
     return id;
   }
 
-  // swaps in the host's changes, keeping the crew
+  // swaps in the host's edits, keeps the crew
   @override
   Future<void> updateHike(Hike hike) async {
     final current = _hikes[hike.id]!;
@@ -62,7 +62,7 @@ class InMemoryHikeRepository implements HikeRepository {
     _changed();
   }
 
-  // adds you to the crew, same as the array update in firestore
+  // adds you to the crew
   @override
   Future<void> joinHike(String hikeId, String userId, String userName) async {
     final hike = _hikes[hikeId]!;
@@ -116,7 +116,7 @@ class InMemoryHikeRepository implements HikeRepository {
     _changed();
   }
 
-  // claims it only if it's still free, like the firestore transaction
+  // claims it only if it's still free
   @override
   Future<bool> claimGear(
     String hikeId,

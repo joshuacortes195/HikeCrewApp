@@ -5,14 +5,14 @@ import '../models/hike.dart';
 import '../providers/hikes_provider.dart';
 import '../screens/create_hike_screen.dart';
 
-// week 2: the big button stuck to the bottom of the hike details screen, join, leave or you are hosting
-// week 4: shows a message if the change couldn't save
+// week 2: join, leave or hosting button
+// week 4: says if the change didn't save
 class JoinHikeButton extends StatelessWidget {
   const JoinHikeButton({super.key, required this.hike});
 
   final Hike hike;
 
-  // week 4: runs join or leave and tells you if it didn't go through
+  // week 4: joins or leaves, says if it failed
   Future<void> _run(
     BuildContext context,
     Future<bool> Function() action,
@@ -30,7 +30,7 @@ class JoinHikeButton extends StatelessWidget {
     final provider = context.watch<HikesProvider>();
     final userId = provider.userId; // week 3: the signed in account
 
-    // week 4: a cancelled hike can't be joined or managed anymore
+    // week 4: cancelled hikes can't be joined or managed
     if (hike.isCancelled) {
       return const FilledButton(
         onPressed: null,
@@ -38,8 +38,8 @@ class JoinHikeButton extends StatelessWidget {
       );
     }
 
-    // hosts can't leave their own hike, so they get a lime button that does nothing
-    // week 4: now it opens manage hike
+    // hosts can't leave their own hike
+    // week 4: their button opens manage hike
     if (hike.isHostedBy(userId)) {
       return FilledButton.icon(
         onPressed: () => openManageHike(context, hike),
@@ -48,7 +48,7 @@ class JoinHikeButton extends StatelessWidget {
       );
     }
 
-    // already going, the outlined leave hike button takes you off the crew
+    // going, the outlined leave button
     if (hike.isJoinedBy(userId)) {
       return OutlinedButton(
         onPressed: () => _run(context, () => provider.leaveHike(hike.id)),
@@ -57,7 +57,7 @@ class JoinHikeButton extends StatelessWidget {
       );
     }
 
-    // not going yet, the green join hike button adds you to the crew
+    // not going, the green join button
     return FilledButton(
       onPressed: () => _run(context, () => provider.joinHike(hike.id)),
       child: const Text('Join hike'),

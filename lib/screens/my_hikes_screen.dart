@@ -13,7 +13,7 @@ import '../widgets/screen_header.dart';
 import 'create_hike_screen.dart';
 import 'hike_details_screen.dart';
 
-// my hikes tab, the middle tab in the bottom nav, hikes you're going on and hosting
+// my hikes tab, going and hosting
 class MyHikesScreen extends StatefulWidget {
   const MyHikesScreen({super.key, required this.onHikePublished});
 
@@ -36,7 +36,7 @@ class _MyHikesScreenState extends State<MyHikesScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         children: [
-          // week 2: "Your next adventure." and the big title, with the plus button for create hike
+          // week 2: header and the plus button
           ScreenHeader(
             eyebrow: 'Your next adventure.',
             title: 'My hikes',
@@ -44,7 +44,7 @@ class _MyHikesScreenState extends State<MyHikesScreen> {
           ),
           const SizedBox(height: 20),
 
-          // week 2: upcoming and past hikes toggle, swaps the list below
+          // week 2: upcoming and past toggle
           SizedBox(
             width: double.infinity,
             child: SegmentedButton<bool>(
@@ -69,8 +69,8 @@ class _MyHikesScreenState extends State<MyHikesScreen> {
           ),
           const SizedBox(height: 28),
 
-          // week 2: the lists themselves, past hikes or the going and hosting sections
-          // week 4: a spinner or retry message first, so the empty messages don't flash while loading
+          // week 2: past hikes or going and hosting
+          // week 4: spinner or retry first so empty text doesn't flash
           if (provider.isLoading)
             const Center(child: CircularProgressIndicator())
           else if (provider.loadFailed)
@@ -100,7 +100,7 @@ class _MyHikesScreenState extends State<MyHikesScreen> {
     );
   }
 
-  // week 2: one big hike card per hike with the joined pill and your gear line, or a friendly message
+  // week 2: a card per hike or a message
   List<Widget> _goingList(List<Hike> hikes, String emptyMessage) {
     if (hikes.isEmpty) return [_empty(emptyMessage)];
     return [
@@ -117,7 +117,7 @@ class _MyHikesScreenState extends State<MyHikesScreen> {
     ];
   }
 
-  // week 2: one small card per hike you host, or a nudge to make one
+  // week 2: small hosting cards or a nudge
   List<Widget> _hostingList(List<Hike> hikes) {
     if (hikes.isEmpty) {
       return [
@@ -139,9 +139,9 @@ class _MyHikesScreenState extends State<MyHikesScreen> {
     ];
   }
 
-  // week 2: "Your gear: First-aid kit · Packed", only if you've claimed something on that hike
+  // week 2: your gear line if you claimed something
   String? _gearLine(Hike hike) {
-    // week 4: your claimed items come from the gear provider's live checklists
+    // week 4: from the live checklists
     final mine = context.watch<GearProvider>().claimedByMe(hike.id);
     if (mine.isEmpty) return null;
     final items = mine.map(

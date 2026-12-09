@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// week 4: who can read and write what in firestore, checked by google's servers so the app can't skip them
+// week 4: who can read and write what, checked on the server
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -14,7 +14,7 @@ service cloud.firestore {
       return request.auth.uid;
     }
 
-    // profiles, anyone signed in can read them, you can only make or change your own
+    // profiles, anyone signed in can read, you only edit your own
     match /users/{userId} {
       allow read: if signedIn();
       allow create, update: if signedIn() && me() == userId
@@ -56,7 +56,7 @@ service cloud.firestore {
         return hike().hostId == me();
       }
 
-      // the host can edit the hike or cancel it, but can't change who's going or hand it to someone else
+      // the host can edit or cancel, but not change the crew or the host
       function hostEdit() {
         return before().hostId == me()
           && !changed().hasAny(['hostId', 'participantIds', 'createdAt'])
@@ -64,7 +64,7 @@ service cloud.firestore {
           && after().status in ['active', 'cancelled'];
       }
 
-      // anyone can join or leave, but only by adding or removing their own uid and their own name
+      // join or leave, only touching your own uid and name
       function crewChange() {
         let idsBefore = before().participantIds.toSet();
         let idsAfter = after().participantIds.toSet();
@@ -82,7 +82,7 @@ service cloud.firestore {
 
       allow read: if signedIn();
 
-      // a new hike has to be yours, with you as the only one going
+      // a new hike is yours, with just you going
       allow create: if signedIn()
         && after().hostId == me()
         && after().participantIds == [me()]
@@ -132,7 +132,7 @@ service cloud.firestore {
           && request.resource.data.name.size() > 0
           && request.resource.data.name.size() <= 60;
         allow update: if signedIn() && (claim() || unclaim() || pack());
-        // the host can remove anything, others only an unclaimed item they added
+        // host removes anything, others their own unclaimed items
         allow delete: if signedIn()
           && (isHost()
             || (resource.data.addedById == me() && resource.data.claimedById == null));

@@ -1,7 +1,7 @@
-// week 4: turns firebase's error codes into plain messages for the login, sign up and reset screens
+// week 4: firebase error codes to plain messages
 String authMessage(String code) {
   switch (code) {
-    // firebase now says invalid-credential for both, so nobody can tell which part was wrong
+    // firebase uses invalid-credential for both now
     case 'invalid-credential':
     case 'wrong-password':
     case 'user-not-found':

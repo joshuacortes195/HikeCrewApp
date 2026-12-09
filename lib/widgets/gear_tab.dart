@@ -12,15 +12,15 @@ import 'lime_card.dart';
 import 'retry_message.dart';
 import 'hike_photo.dart';
 
-// week 2: the gear tab on the hike details screen, the packed count and the shared checklist
-// week 4: the checklist comes live from firestore through the gear provider
+// week 2: gear tab, packed count and checklist
+// week 4: checklist comes live from firestore
 class GearTab extends StatelessWidget {
   const GearTab({super.key, required this.hike, required this.onBackToDetails});
 
   final Hike hike;
   final VoidCallback onBackToDetails; // flips back to the details tab
 
-  // runs when you tap add a shared item, opens the popup and adds what you typed
+  // add item tap, opens the popup
   Future<void> _addItem(BuildContext context) async {
     final gear = context.read<GearProvider>();
     final messenger = ScaffoldMessenger.of(context);
@@ -41,15 +41,15 @@ class GearTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final gear = context.watch<GearProvider>();
-    // week 4: only people going can claim or add, everyone can look
+    // week 4: only people going can claim or add
     final inCrew = hike.isJoinedBy(context.read<HikesProvider>().userId);
     final items = gear.gearFor(hike.id);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // thin photo strip at the top of the gear tab
-        // week 4: the trail's real photo when places has one
+        // photo strip at the top
+        // week 4: trail photo from places
         HikePhoto(hike: hike, height: 110, radius: 16),
         const SizedBox(height: 20),
         Text(
@@ -60,10 +60,10 @@ class GearTab extends StatelessWidget {
         _crewGearCard(context, items ?? const []),
         const SizedBox(height: 28),
 
-        // "Shared checklist" heading and the white list of items
+        // checklist heading and list
         Text('Shared checklist', style: text.titleLarge),
         const SizedBox(height: 12),
-        // week 4: retry if it failed, spinner while it loads, then the list
+        // week 4: retry, spinner, then the list
         if (gear.failedFor(hike.id))
           RetryMessage(
             message: 'We couldn\'t load the checklist.',
@@ -78,8 +78,8 @@ class GearTab extends StatelessWidget {
           _checklist(context, items, inCrew),
         const SizedBox(height: 8),
 
-        // add a shared item link under the list
-        // week 4: people who haven't joined get a nudge instead
+        // add item link
+        // week 4: a nudge if you haven't joined
         if (inCrew)
           TextButton.icon(
             onPressed: () => _addItem(context),
@@ -90,7 +90,7 @@ class GearTab extends StatelessWidget {
           Text('Join the hike to claim or add gear.', style: text.bodyMedium),
         const SizedBox(height: 16),
 
-        // back to hike details button at the bottom of the gear tab
+        // back to details button
         OutlinedButton(
           onPressed: onBackToDetails,
           style: OutlinedButton.styleFrom(
@@ -102,7 +102,7 @@ class GearTab extends StatelessWidget {
     );
   }
 
-  // lime crew gear card with "3 of 5 packed" and the progress bar
+  // crew gear card with the progress bar
   Widget _crewGearCard(BuildContext context, List<GearItem> items) {
     final text = Theme.of(context).textTheme;
     final total = items.length;
@@ -119,7 +119,7 @@ class GearTab extends StatelessWidget {
             style: text.bodyMedium?.copyWith(color: AppColors.darkGreen),
           ),
           const SizedBox(height: 14),
-          // the bar fills up as the crew packs, empty if there's no gear yet
+          // fills as the crew packs
           ClipRRect(
             borderRadius: BorderRadius.circular(99),
             child: LinearProgressIndicator(
@@ -132,7 +132,7 @@ class GearTab extends StatelessWidget {
     );
   }
 
-  // white card with one row per gear item, or a friendly message if it's empty
+  // one row per item or a message
   Widget _checklist(BuildContext context, List<GearItem> items, bool inCrew) {
     return Container(
       width: double.infinity,

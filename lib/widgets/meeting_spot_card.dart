@@ -4,7 +4,7 @@ import '../models/date_text.dart';
 import '../models/hike.dart';
 import '../theme/app_theme.dart';
 
-// white card under the stats on the details screen, says when and where the crew meets
+// when and where the crew meets
 class MeetingSpotCard extends StatelessWidget {
   const MeetingSpotCard({super.key, required this.hike});
 
@@ -17,7 +17,7 @@ class MeetingSpotCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
-      // white box with rounded corners and a soft border
+      // rounded white box
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(16),
@@ -26,7 +26,7 @@ class MeetingSpotCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // orange date at the top of the card, like SATURDAY, NOVEMBER 7
+          // orange date line
           Text(
             longDate(hike.dateTime).toUpperCase(),
             style: text.labelLarge?.copyWith(
@@ -42,8 +42,8 @@ class MeetingSpotCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
 
-          // the meeting spot, like Trippet Ranch parking lot, with the city under it
-          // week 4: the place name, with the full address under it when we have one
+          // meeting spot name
+          // week 4: with the address under it
           Text(hike.spotName, style: text.bodyLarge),
           if (hike.formattedAddress.isNotEmpty) ...[
             const SizedBox(height: 2),

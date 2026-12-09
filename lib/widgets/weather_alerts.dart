@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/nws.dart';
 import '../theme/app_theme.dart';
 
-// week 4: the active nws alerts on the weather card, tap one to read its headline
+// week 4: nws alerts, tap to read
 class WeatherAlerts extends StatelessWidget {
   const WeatherAlerts({super.key, required this.alerts});
 
@@ -16,7 +16,7 @@ class WeatherAlerts extends StatelessWidget {
     return Column(
       children: [
         for (final alert in alerts)
-          // one alert, the event and severity, opens to show the headline
+          // one alert, opens to the headline
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
             childrenPadding: const EdgeInsets.only(bottom: 12),

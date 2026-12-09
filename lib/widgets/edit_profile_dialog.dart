@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/hikes_provider.dart';
 
-// week 2: the popup from edit profile, lets you change your name and bio
+// week 2: edit profile popup
 class EditProfileDialog extends StatefulWidget {
   const EditProfileDialog({super.key});
 
@@ -13,7 +13,7 @@ class EditProfileDialog extends StatefulWidget {
 }
 
 class _EditProfileDialogState extends State<EditProfileDialog> {
-  // starts the boxes filled in with what's on your profile now
+  // starts with your current name and bio
   late final _name = TextEditingController(
     text: context.read<AuthProvider>().user?.name,
   );
@@ -23,7 +23,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
   String? _nameError; // shows under the name box if you clear it
   bool _saving = false; // week 4: stops double taps while it saves
 
-  // cleans up the boxes when the popup closes
+  // cleans up the boxes
   @override
   void dispose() {
     _name.dispose();
@@ -31,9 +31,8 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
     super.dispose();
   }
 
-  // runs when you tap save, your name can't be empty
-  // week 3: saves to the database, then reloads the hikes so "Hosted by" shows the new name
-  // week 4: saves your users document, then puts the new name on every hike you're in
+  // save tap, name can't be empty
+  // week 4: saves your doc, renames you on your hikes
   Future<void> _save() async {
     if (_name.text.trim().isEmpty) {
       setState(() => _nameError = 'Your name can\'t be empty');
@@ -48,7 +47,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
       await hikes.renameInHikes(_name.text);
       navigator.pop();
     } catch (_) {
-      // week 4: couldn't save, keep the popup open so nothing is lost
+      // week 4: save failed, the popup stays open
       if (!mounted) return;
       setState(() => _saving = false);
       messenger.showSnackBar(
@@ -78,7 +77,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
           ),
         ],
       ),
-      // cancel closes without saving, save updates the profile everywhere
+      // cancel or save
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),

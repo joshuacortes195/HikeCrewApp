@@ -6,8 +6,8 @@ import '../models/place.dart';
 import '../models/trail_estimate.dart';
 import 'place_search_provider.dart';
 
-// week 4: runs the trail and meeting spot boxes on create hike and manage hike
-// pick a trail and it finds the closest parking for the meeting spot, then guesses the miles and climb
+// week 4: the trail and meeting spot boxes
+// picking a trail finds parking and guesses miles and climb
 class TrailPlanProvider extends ChangeNotifier {
   TrailPlanProvider(this._places, this._trails, {PlaceDetails? spot})
     : trail = PlaceSearchProvider(_places),
@@ -15,7 +15,7 @@ class TrailPlanProvider extends ChangeNotifier {
 
   final PlacesService _places;
   final TrailService _trails;
-  // the two search boxes, the trail and where the crew meets
+  // the trail box and the meeting spot box
   final PlaceSearchProvider trail;
   final PlaceSearchProvider spot;
 
@@ -30,8 +30,8 @@ class TrailPlanProvider extends ChangeNotifier {
   TrailEstimate? get estimate => _estimate;
   bool get estimateFailed => _estimateFailed;
 
-  // runs after a trail is picked, finds parking close to it and makes the nearest one the meeting spot
-  // if there's no parking nearby the crew meets at the trail itself
+  // after a trail pick, the nearest parking becomes the meeting spot
+  // no parking nearby means meet at the trail
   Future<void> trailPicked() async {
     final picked = trail.picked;
     if (picked == null) return;
@@ -44,16 +44,16 @@ class TrailPlanProvider extends ChangeNotifier {
     await _guess();
   }
 
-  // runs when one of the nearby parking lots is tapped
+  // tapping a nearby lot
   Future<void> nearbyChosen(PlaceDetails place) async {
     spot.choose(place);
     await _guess();
   }
 
-  // runs after a meeting spot is picked from the search, the guess starts from there
+  // after a meeting spot pick, guesses from there
   Future<void> spotPicked() => _guess();
 
-  // the round trip from the meeting spot to the trail, needs both picked
+  // round trip guess, needs both picked
   Future<void> _guess() async {
     final from = spot.picked;
     final to = trail.picked;
@@ -82,7 +82,7 @@ class TrailPlanProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // closes both search boxes along with the form
+  // closes both boxes with the form
   @override
   void dispose() {
     trail.dispose();

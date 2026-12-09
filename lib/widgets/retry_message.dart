@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-// week 3: friendly message with a try again button, shows when the database or weather fails
+// week 3: message with a try again button
 class RetryMessage extends StatelessWidget {
   const RetryMessage({super.key, required this.message, required this.onRetry});
 

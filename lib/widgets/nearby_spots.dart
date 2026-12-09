@@ -4,8 +4,8 @@ import '../models/place.dart';
 import '../providers/trail_plan_provider.dart';
 import '../theme/app_theme.dart';
 
-// week 4: the parking lots closest to the picked trail, under the meeting spot box
-// the nearest one is picked for you, tap another to meet there instead
+// week 4: parking lots near the trail
+// nearest is picked, tap another to switch
 class NearbySpots extends StatelessWidget {
   const NearbySpots({super.key, required this.plan, required this.onChosen});
 
@@ -16,7 +16,7 @@ class NearbySpots extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
 
-    // redraws when the trail or meeting spot changes
+    // redraws on trail or spot change
     return ListenableBuilder(
       listenable: Listenable.merge([plan, plan.spot]),
       builder: (context, _) {
@@ -32,7 +32,7 @@ class NearbySpots extends StatelessWidget {
                 style: text.bodySmall?.copyWith(color: AppColors.darkGreen),
               ),
               const SizedBox(height: 6),
-              // one chip per lot, the picked one is filled in
+              // one chip per lot
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -42,7 +42,7 @@ class NearbySpots extends StatelessWidget {
                       label: Text(lot.name),
                       selected: lot.placeId == pickedId,
                       showCheckmark: false,
-                      // white words on the dark green chip once it's picked
+                      // white text once picked
                       labelStyle: TextStyle(
                         color: lot.placeId == pickedId
                             ? AppColors.white

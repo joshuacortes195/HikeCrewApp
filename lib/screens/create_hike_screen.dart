@@ -12,7 +12,7 @@ import '../widgets/cancel_hike_button.dart';
 import '../widgets/form_header.dart';
 import '../widgets/hike_form_fields.dart';
 
-// week 4: opens manage hike for a hike you host, the same form filled in
+// week 4: opens manage hike, same form filled in
 Future<void> openManageHike(BuildContext context, Hike hike) async {
   final messenger = ScaffoldMessenger.of(context);
   final saved = await Navigator.of(context).push<bool>(
@@ -23,8 +23,8 @@ Future<void> openManageHike(BuildContext context, Hike hike) async {
   }
 }
 
-// week 2: create hike form, opens from the plus button on all hikes and my hikes
-// week 4: also manage hike when you pass in the hike you're editing
+// week 2: create hike form
+// week 4: also manage hike when given a hike
 class CreateHikeScreen extends StatefulWidget {
   const CreateHikeScreen({super.key, this.editing});
 
@@ -36,16 +36,16 @@ class CreateHikeScreen extends StatefulWidget {
 
 class _CreateHikeScreenState extends State<CreateHikeScreen> {
   final _formKey = GlobalKey<FormState>();
-  // week 4: the trail or peak, it's also the hike's name now
+  // week 4: the trail, also the hike name
   final _trail = TextEditingController();
   final _place = TextEditingController();
-  // week 4: what the crew should know, shows under "The plan" on details
+  // week 4: the plan text for details
   final _plan = TextEditingController();
   final _dateText = TextEditingController();
   final _timeText = TextEditingController();
   final _miles = TextEditingController();
   final _feet = TextEditingController();
-  // week 4: runs the trail and meeting spot searches and the distance guess
+  // week 4: trail and meeting spot search plus the guess
   late final TrailPlanProvider _trailPlan;
 
   DateTime? _date;
@@ -56,8 +56,8 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
 
   bool get _isEditing => widget.editing != null;
 
-  // redraws the difficulty pill every time you type in miles or gain
-  // week 4: and fills everything in when managing a hike
+  // redraws the pill when miles or gain change
+  // week 4: fills the form for manage hike
   @override
   void initState() {
     super.initState();
@@ -73,7 +73,7 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
     if (hike != null) _fillIn(hike);
   }
 
-  // week 4: copies the meeting spot picked for you and the guessed miles and climb into the boxes
+  // week 4: copies the picked spot and guessed numbers in
   void _fromPlan() {
     final spot = _trailPlan.spot.picked;
     if (spot != null && _place.text != spot.name) _place.text = spot.name;
@@ -84,7 +84,7 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
     _feet.text = '${guess.gainFeet}';
   }
 
-  // week 4: copies the hike into every box for manage hike
+  // week 4: fills every box for manage hike
   void _fillIn(Hike hike) {
     _trail.text = hike.title;
     _place.text = hike.spotName;
@@ -96,7 +96,7 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
     _setTime(TimeOfDay.fromDateTime(hike.dateTime));
   }
 
-  // cleans up all the text boxes when you leave the form
+  // cleans up the boxes
   @override
   void dispose() {
     final boxes = [_trail, _place, _plan, _dateText, _timeText, _miles, _feet];
@@ -107,7 +107,7 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
     super.dispose();
   }
 
-  // the date and time put together, null until both are picked
+  // date and time together, null until both are set
   DateTime? get _when {
     if (_date == null || _time == null) return null;
     return DateTime(
@@ -119,7 +119,7 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
     );
   }
 
-  // week 3: the date picker in date_time_fields hands the day back here
+  // week 3: date picker result
   void _setDate(DateTime picked) {
     setState(() {
       _date = DateTime(picked.year, picked.month, picked.day);
@@ -127,7 +127,7 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
     });
   }
 
-  // week 3: same for the time picker
+  // week 3: time picker result
   void _setTime(TimeOfDay picked) {
     setState(() {
       _time = picked;
@@ -137,7 +137,7 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
     });
   }
 
-  // week 4: the hike built from every box, the picked place brings its name, address and coordinates
+  // week 4: builds the hike from the form
   Hike _fromForm(HikesProvider hikes) {
     final spot = _trailPlan.spot.picked;
     final plan = _plan.text.trim();
@@ -167,7 +167,7 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
     );
   }
 
-  // week 4: the picked trail's place id, or the saved one if manage hike didn't change the trail
+  // week 4: the trail's place id, or the old one if unchanged
   String? _trailId(Hike? old) {
     final picked = _trailPlan.trail.picked;
     if (picked != null) return picked.placeId;
@@ -176,8 +176,8 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
         : null;
   }
 
-  // checks every box, and if it all looks good adds the hike and closes the form
-  // week 4: saves to firestore, a new hike makes you the host, manage hike saves your changes
+  // checks the form, saves, closes
+  // week 4: new hike or manage hike save
   Future<void> _publish() async {
     if (!_formKey.currentState!.validate()) return;
     final hikes = context.read<HikesProvider>();
@@ -190,7 +190,7 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
         ? await hikes.updateHike(hike)
         : await hikes.addHike(hike) != null;
     if (!mounted) return;
-    // week 4: couldn't save, stay on the form so nothing typed is lost
+    // week 4: save failed, stay on the form
     if (!worked) {
       setState(() => _publishing = false);
       messenger.showSnackBar(
@@ -204,7 +204,7 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // top bar with just the back arrow
+      // top bar with the back arrow
       appBar: AppBar(),
       body: Form(
         key: _formKey,
@@ -215,7 +215,7 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
             FormHeader(editing: _isEditing),
             const SizedBox(height: 24),
 
-            // week 4: every box, the trail search fills in the meeting spot, miles and climb
+            // week 4: every form box
             HikeFormFields(
               plan: _trailPlan,
               trail: _trail,
@@ -237,7 +237,7 @@ class _CreateHikeScreenState extends State<CreateHikeScreen> {
             ),
             const SizedBox(height: 28),
 
-            // big green publish button at the bottom of the form
+            // big green publish button
             // week 4: says save changes on manage hike
             FilledButton(
               onPressed: _publishing ? null : _publish,

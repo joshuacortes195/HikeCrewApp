@@ -4,7 +4,7 @@ import 'all_hikes_screen.dart';
 import 'my_hikes_screen.dart';
 import 'profile_screen.dart';
 
-// the frame you're in after logging in, holds the three tabs and the bottom nav
+// home frame with three tabs and the bottom nav
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
@@ -15,13 +15,13 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _currentIndex = 0;
 
-  // week 2: runs after you publish a hike, flips the bottom nav over to my hikes
+  // week 2: after publishing, jumps to my hikes
   void _showMyHikes() => setState(() => _currentIndex = 1);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // shows the tab you picked, and keeps the others alive so your scroll spot and search stay put
+      // shows the picked tab, keeps the others alive
       body: IndexedStack(
         index: _currentIndex,
         children: [

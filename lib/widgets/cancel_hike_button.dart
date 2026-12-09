@@ -5,13 +5,13 @@ import '../models/hike.dart';
 import '../providers/hikes_provider.dart';
 import '../theme/app_theme.dart';
 
-// week 4: the orange cancel hike link at the bottom of manage hike, asks first
+// week 4: the cancel hike link, asks first
 class CancelHikeButton extends StatelessWidget {
   const CancelHikeButton({super.key, required this.hike});
 
   final Hike hike;
 
-  // the are you sure popup, then cancels and closes manage hike
+  // confirm popup, then cancels and closes
   Future<void> _cancel(BuildContext context) async {
     final hikes = context.read<HikesProvider>();
     final navigator = Navigator.of(context);

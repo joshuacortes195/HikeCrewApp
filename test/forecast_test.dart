@@ -3,7 +3,7 @@ import 'package:hike_crew/models/forecast.dart';
 
 void main() {
   group('forecast window', () {
-    // week 4: the nws hourly forecast only reaches about a week out
+    // week 4: nws only goes about a week out
     test('only asks for hikes in the next 6 days', () {
       final now = DateTime(2026, 12, 1, 10);
       expect(inForecastRange(DateTime(2026, 12, 1, 18), now), true);

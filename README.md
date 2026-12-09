@@ -41,16 +41,16 @@ Everything below stays in sync across screens while the app is running. Nothing 
 
 In week 4 the local database and on-phone accounts were replaced by Firebase, and the town lookup was replaced by Google Places. This section shows what week 3 was.
 
-The app doesn't forget anything anymore. Close it, reopen it, and everything is still there.
+Everything is saved on the phone now, so it's still there after you close the app.
 
-- **Local database** with sqflite (`lib/data/`)
+- Local database with sqflite (`lib/data/`)
   - Tables for users, hikes, hike participants, gear items and bookmarks, with foreign keys
   - All the table setup lives in `migrations.dart`, one list of SQL per version, so the layout can change later without wiping anyone's data
   - The sample hikes and crew are only added the first time the database is made, with dates worked out from today
   - `HikeRepository` is now an abstract class. `SqliteHikeRepository` saves to the phone and `InMemoryHikeRepository` is used by the tests
   - Joining, leaving, claiming, packing, adding gear, publishing and bookmarking all save right away
   - A spinner shows on first load, and if the database fails you get a friendly message with a Try again button
-- **Real accounts**
+- Real accounts
   - Sign up with your name and email, and the email format is checked
   - Duplicate emails are turned away with a clear message
   - Accounts only live on this device in the users table, there's no server
@@ -58,63 +58,65 @@ The app doesn't forget anything anymore. Close it, reopen it, and everything is 
   - You stay signed in after closing the app (the signed in user id is saved with shared_preferences). Log out clears it and goes back to Login
   - `AuthProvider` replaced the hardcoded current user. Joins, hosted hikes, gear claims and bookmarks belong to whoever is signed in, so two accounts on one phone each see their own My hikes
   - Edit profile saves to the database
-- **Search and Saved**
+- Search and Saved
   - The search bar matches title, trail name, location and meeting spot, ignores caps, and works together with the difficulty chips
   - A Saved chip at the end of the chips shows only your bookmarked hikes
   - Friendly empty message when nothing matches
-- **Weather card** on Hike details, using the free Open-Meteo API (no key needed)
+- Weather card on Hike details, using the free Open-Meteo API (no key needed)
   - Hikes now have a latitude and longitude. The sample hikes have rough coordinates, and new hikes look up their town with the Open-Meteo geocoding API when you publish. If the lookup fails the hike still publishes, just without weather
   - The create hike form now has separate Meeting spot and Town or area boxes, so the town can be looked up
   - Shows the high in °F, a short condition like Mostly sunny, the hike day line (high, low, rain chance, wind in mph) and a status pill
-  - **GO · Conditions look good** when rain chance is under 40%, wind is under 25 mph and the high is between 40 and 95 °F. Otherwise **CHECK** with the main reason
+  - GO · Conditions look good when rain chance is under 40%, wind is under 25 mph and the high is between 40 and 95 °F. Otherwise CHECK with the main reason
   - Open-Meteo only forecasts about 16 days ahead, so later hikes say "Forecast available closer to the hike"
   - Small spinner while loading, and "Could not load the forecast" with Try again if it fails
   - The networking is in `WeatherService` and the parsing and GO rule are in `lib/models/forecast.dart`, so they're tested without internet
-- **Tests** for the sign up rules, the difficulty rule, the search filter, weather parsing and the GO rule, plus the provider tests from week 2 updated for accounts
+- Tests for the sign up rules, the difficulty rule, the search filter, weather parsing and the GO rule, plus the provider tests from week 2 updated for accounts
 
 ## Week 4: Firebase, Google Places, weather alerts and the crew
 
-The app went from one phone to everyone.
-
-- **Firebase Auth** for accounts
+- Firebase Auth for accounts
   - Sign up with your name, email and a password (6+ characters). It makes a Firebase account and a `users` document
   - Log in, log out, and you stay signed in between launches
   - Firebase errors show as plain words, like "Wrong email or password" or "That email is already in use"
   - Forgot password really emails a reset link
   - Edit profile saves your users document and updates your name on every hike you're in
-- **Cloud Firestore** for everything else, all live
+- Cloud Firestore for everything else, all live
   - Hikes, crews, gear and bookmarks update on every phone within a second or two, no refreshing
   - Joining and leaving only add or remove your own spot, so two people joining at once can't undo each other
   - Claiming gear runs in a Firestore transaction, so two people can't claim the same item
   - The app starts empty. All hikes and My hikes have friendly empty states that point you to Create hike
   - Spinners while loading, and a Try again message if something can't load. Firestore's offline copy stays on
   - Security rules in `firestore.rules` (below)
-- **Google Places** for the trail and the meeting spot
+- Google Places for the trail and the meeting spot
   - There's no separate title anymore. You pick the trail or peak (like Mt Rubidoux) and that's the hike's name
   - Both boxes on Create hike and Manage hike search as you type (about 300 ms after you stop) and show matches under the box
   - Picking a trail looks up the 3 closest parking lots with a Places nearby search, makes the nearest one the meeting spot, and shows the others as chips you can tap
-  - Then it fills in the miles and climb for you: walking directions from the meeting spot to the trail come from Google's Routes API, the heights at up to 100 points along the way come from Google's Elevation API (both on the same key as Places), and the app doubles the walk for a round trip and adds up the climbs. Heights are smoothed and wiggles under 10 m are ignored. A plain text note under the boxes says the miles and elevation may be wrong and to change them if you know the actual distance
+  - Then it fills in the miles and climb. Google's Routes API gives the walk from the meeting spot to the trail, and the Elevation API gives the height at up to 100 points along it (same key as Places)
+  - The walk is doubled for a round trip and the climbs are added up. Heights are smoothed and wiggles under 10 m are ignored
+  - A note under the boxes says the numbers may be wrong and to change them if you know the real distance
   - One session token covers the typing and the pick, so Google bills it as one search
   - Picking a place gets only its id, name, address and coordinates, which keeps it in the cheapest tier
   - If Places is down or there's no key, you can still type a plain spot. The form says weather won't be available for it
-  - Hike photos are real Google Places photos of the trail (or of the meeting spot for hikes saved before trails had ids), with the photographer's name on the photo like Google asks. Photo links expire, so only the place id is saved and the photo is looked up once each time the app opens. While a photo loads the box just says "Image loading", and with no key or no photo it says "Couldn't find image". There are no stock hike photos anymore
-- **Weather from the National Weather Service only**
+  - Hike photos are Google Places photos of the trail (or the meeting spot for older hikes), with the photographer's name like Google asks
+  - Photo links expire, so only the place id is saved and the photo is looked up once per launch
+  - While loading the box says "Image loading", and with no key or no photo it says "Couldn't find image"
+- Weather from the National Weather Service only
   - Open-Meteo is gone. The US National Weather Service (api.weather.gov) gives the hourly forecast for the hike's start time and the real active alerts for the trailhead, shown with the event and severity. Tap one to read the headline
   - The NWS hourly forecast reaches about a week out, so hikes more than 6 days away say "Forecast available closer to the hike". NWS only covers the US, so a trail anywhere else says it couldn't load the forecast
-  - Status pill: **ALERT** plus the event if there's an active alert, **CHECK** plus the main reason if conditions are rough, **GO · No weather alerts** if conditions are good and NWS answered
+  - Status pill: ALERT plus the event if there's an active alert, CHECK plus the main reason if conditions are rough, GO · No weather alerts if conditions are good and NWS answered
   - Good conditions mean rain chance under 40%, wind under 25 mph and a temperature from 40 to 95 °F
   - Outside the US, or if NWS doesn't answer, the card shows the conditions with a note that alert data isn't available. It never says "no alerts" unless NWS actually checked
-- **Host tools**
+- Host tools
   - Manage hike reuses the Create hike form, filled in, with the same checks, place search and live difficulty card
   - Cancel hike, after a confirm popup. Cancelled hikes leave All hikes and My hikes, and anyone who opens one sees a Cancelled label
   - The host can remove any gear item. Everyone else can remove items they added that nobody has claimed yet
-- **People**
+- People
   - Who's going on Hike details, by name, with the host marked
   - Unclaim gear you haven't packed yet
-- **Phone features**
+- Phone features
   - Share on Hike details sends a plain text summary (title, date and time, place, address, distance and gain)
   - A Near me chip on All hikes asks for location the first time, then sorts hikes closest first and shows "12.4 mi away" on each card. If location is off or blocked you get a clear message with a Settings button. Hikes without coordinates go to the end
-- **Polish**
+- Polish
   - New app icon and launch screen, a mountain mark in the theme colors
   - Privacy and Help on the Profile open short popups. The Notifications row came out since there's nothing to set yet
   - Every icon button has a screen reader label, decorative photos are skipped by screen readers, and text wraps instead of overflowing with large system text
@@ -122,7 +124,7 @@ The app went from one phone to everyone.
 
 ## How it works
 
-Screens never call Firebase or the web APIs directly. Each screen reads a **provider**, the provider calls a **repository or service**, and the raw JSON is read by small **model** classes that have no Flutter or network code in them, so they're easy to test.
+Screens never call Firebase or the web APIs directly. Each screen reads a provider, the provider calls a repository or service, and the raw JSON is read by small model classes that have no Flutter or network code in them, so they're easy to test.
 
 ```
 screens and widgets  ->  providers  ->  repositories and services  ->  Firebase / Google Places, Routes and Elevation / NWS
@@ -273,12 +275,12 @@ env.example.json     the shape of env.json with an empty key
 
 ## Packages
 
-- **provider** for app state
-- **google_fonts** for Inter
-- **intl** for formatting dates and times
-- **http** to call Google Places, Routes and Elevation, and the National Weather Service
-- **firebase_core** to connect to Firebase
-- **firebase_auth** for email and password accounts
-- **cloud_firestore** for the shared live database
-- **share_plus** for the share button on Hike details
-- **geolocator** for the Near me chip's location and permission prompts
+- provider for app state
+- google_fonts for Inter
+- intl for formatting dates and times
+- http to call Google Places, Routes and Elevation, and the National Weather Service
+- firebase_core to connect to Firebase
+- firebase_auth for email and password accounts
+- cloud_firestore for the shared live database
+- share_plus for the share button on Hike details
+- geolocator for the Near me chip's location and permission prompts

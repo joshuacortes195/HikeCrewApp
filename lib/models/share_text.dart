@@ -1,7 +1,7 @@
 import 'date_text.dart';
 import 'hike.dart';
 
-// week 4: the plain text that goes out when you tap share on hike details
+// week 4: the text sent when you tap share
 String shareText(Hike hike) {
   final lines = [
     hike.title,

@@ -11,7 +11,7 @@ import '../widgets/retry_message.dart';
 import '../widgets/screen_header.dart';
 import 'hike_details_screen.dart';
 
-// all hikes screen, the first tab, the list of public hikes
+// all hikes, the first tab
 class AllHikesScreen extends StatelessWidget {
   const AllHikesScreen({super.key, required this.onHikePublished});
 
@@ -30,7 +30,7 @@ class AllHikesScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         children: [
-          // week 2: "Find your next crew." and the big "All hikes" title, with the round plus button that opens create hike
+          // week 2: header and the plus button
           ScreenHeader(
             eyebrow: 'Find your next crew.',
             title: 'All hikes',
@@ -38,7 +38,7 @@ class AllHikesScreen extends StatelessWidget {
           ),
           const SizedBox(height: 20),
 
-          // search bar under the title, filters the cards as you type
+          // search bar, filters as you type
           TextField(
             onChanged: provider.search,
             decoration: InputDecoration(
@@ -52,15 +52,15 @@ class AllHikesScreen extends StatelessWidget {
           const DifficultyFilterBar(),
           const SizedBox(height: 20),
 
-          // "A good weekend starts here" heading above the cards
+          // heading above the cards
           Text('A good weekend starts here', style: text.titleLarge),
           const SizedBox(height: 4),
           Text('Public hikes · Everyone is welcome', style: text.bodyMedium),
           const SizedBox(height: 16),
 
-          // the bottom part, a spinner while loading, an empty message if a chip has no hikes, or the hike cards
-          // week 3: or a retry message if the database couldn't load
-          // week 4: and a create hike nudge when nobody has posted anything yet
+          // spinner, empty message or the cards
+          // week 3: or a retry message
+          // week 4: or a create hike nudge if nothing's posted
           if (provider.isLoading)
             const Center(child: CircularProgressIndicator())
           else if (provider.loadFailed)
@@ -94,7 +94,7 @@ class AllHikesScreen extends StatelessWidget {
     );
   }
 
-  // week 4: shows when there are no hikes at all, points you to create hike
+  // week 4: nothing posted yet, points to create hike
   Widget _firstHike(TextTheme text) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 32),
@@ -114,7 +114,7 @@ class AllHikesScreen extends StatelessWidget {
     );
   }
 
-  // week 3: the empty message changes with what you're filtering by
+  // week 3: empty message depends on the filter
   String _emptyMessage(HikesProvider provider) {
     if (provider.isSearching) {
       return 'No hikes match your search. Try other words.';
@@ -125,7 +125,7 @@ class AllHikesScreen extends StatelessWidget {
     return 'No hikes here yet. Try another filter.';
   }
 
-  // makes the search bar a rounded pill shape
+  // pill shaped search bar
   OutlineInputBorder _pillBorder(Color color) {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(999),

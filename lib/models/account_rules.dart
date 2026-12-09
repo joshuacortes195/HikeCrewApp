@@ -1,4 +1,4 @@
-// week 3: the checks for the sign up and log in boxes, each one hands back the error to show or null if it's fine
+// week 3: sign up and log in checks, each returns an error or null
 
 // name can't be empty
 String? checkName(String? value) {
@@ -22,5 +22,5 @@ String? checkPassword(String? value) {
   return null;
 }
 
-// emails are saved lowercase so Josh@Mail.com and josh@mail.com are the same account
+// emails are saved lowercase so case doesn't matter
 String cleanEmail(String email) => email.trim().toLowerCase();

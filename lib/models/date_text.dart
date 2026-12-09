@@ -1,10 +1,10 @@
 import 'package:intl/intl.dart';
 
-// short date like Sat, Nov 7, used in the orange date line on each hike card
+// short date like Sat, Nov 7 for the cards
 String shortDate(DateTime d) => DateFormat('EEE, MMM d').format(d);
 
-// long date like Saturday, November 7, used in the meeting spot card and the create hike date box
+// long date like Saturday, November 7
 String longDate(DateTime d) => DateFormat('EEEE, MMMM d').format(d);
 
-// time like 7:00 AM, shows on the hike cards, the meeting spot card and the create hike time box
+// time like 7:00 AM
 String timeText(DateTime d) => DateFormat('h:mm a').format(d);

@@ -7,8 +7,8 @@ import '../theme/app_theme.dart';
 import '../widgets/labeled_field.dart';
 import '../widgets/login_header.dart';
 
-// week 3: sign up screen, opens from "New to the crew? Sign up" on login
-// week 4: makes a real firebase account with a password and a users document
+// week 3: sign up screen
+// week 4: makes a firebase account and users doc
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
 
@@ -24,7 +24,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   String? _error; // shows if the email is already taken
   bool _busy = false; // stops double taps while we save
 
-  // cleans up the boxes when you leave sign up
+  // cleans up the boxes
   @override
   void dispose() {
     for (final c in [_name, _email, _password]) {
@@ -33,7 +33,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     super.dispose();
   }
 
-  // checks every box, makes the account, then closes so the auth gate shows home
+  // checks the form, makes the account, closes
   Future<void> _signUp() async {
     setState(() => _error = null);
     if (!_formKey.currentState!.validate()) return;
@@ -65,7 +65,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
-      // top bar with the back arrow to go back to login
+      // top bar with the back arrow
       appBar: AppBar(),
       body: ListView(
         children: [
@@ -77,7 +77,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // big title and the line under it
+                  // title and subtitle
                   Text('Join the crew', style: text.headlineMedium),
                   const SizedBox(height: 8),
                   Text(
@@ -86,7 +86,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  // name and email boxes, each checked before saving
+                  // name and email boxes
                   LabeledField(
                     label: 'Name',
                     controller: _name,
@@ -100,7 +100,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     validator: checkEmail,
                   ),
                   const SizedBox(height: 16),
-                  // week 4: password box, firebase needs 6 or more characters
+                  // week 4: password, 6 characters minimum
                   LabeledField(
                     label: 'Password',
                     controller: _password,
@@ -108,8 +108,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     validator: checkPassword,
                   ),
 
-                  // the duplicate email message
-                  // week 4: or any other firebase problem in plain words
+                  // the error message
+                  // week 4: any firebase error in plain words
                   if (_error != null) ...[
                     const SizedBox(height: 12),
                     Text(

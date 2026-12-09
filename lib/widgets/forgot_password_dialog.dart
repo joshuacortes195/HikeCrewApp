@@ -5,7 +5,7 @@ import '../models/account_rules.dart';
 import '../providers/auth_provider.dart';
 import '../theme/app_theme.dart';
 
-// week 4: the popup from "Forgot password?" on login, emails a real reset link with firebase
+// week 4: forgot password popup, sends a firebase reset email
 class ForgotPasswordDialog extends StatefulWidget {
   const ForgotPasswordDialog({super.key, this.email = ''});
 
@@ -21,14 +21,14 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
   bool _busy = false;
   bool _sent = false; // flips the popup to the confirmation message
 
-  // cleans up the email box when the popup closes
+  // cleans up the email box
   @override
   void dispose() {
     _email.dispose();
     super.dispose();
   }
 
-  // checks the email, then asks firebase to send the reset link
+  // checks the email, sends the link
   Future<void> _send() async {
     final problem = checkEmail(_email.text);
     if (problem != null) {
@@ -52,7 +52,7 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
 
-    // after sending, just the confirmation and a done button
+    // after sending, confirmation and done
     if (_sent) {
       return AlertDialog(
         title: const Text('Check your email'),

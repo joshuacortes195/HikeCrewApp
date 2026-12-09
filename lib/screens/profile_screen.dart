@@ -9,12 +9,12 @@ import '../widgets/lime_card.dart';
 import '../widgets/pill_label.dart';
 import '../widgets/profile_stats_card.dart';
 
-// profile tab, the last tab in the bottom nav, your name, bio and hike stats
+// profile tab, name, bio and stats
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
-  // runs when you tap log out, sends you back to the login screen and clears every screen behind it
-  // week 3: clears the saved session, the auth gate then shows login
+  // log out, back to login
+  // week 3: the auth gate shows login after
   void _logOut(BuildContext context) {
     Navigator.of(context).popUntil((route) => route.isFirst);
     context.read<AuthProvider>().logOut();
@@ -22,17 +22,17 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // week 3: the signed in account from the database
+    // week 3: the signed in account
     final user = context.watch<AuthProvider>().user;
-    // only empty for a split second while logging out
+    // only empty for a moment while logging out
     if (user == null) return const SizedBox.shrink();
     final text = Theme.of(context).textTheme;
 
     return SafeArea(
       child: ListView(
         children: [
-          // week 2: banner with the "your place in the crew" pill in the corner
-          // week 4: a plain dark green block now instead of the forest photo
+          // week 2: banner with the crew pill
+          // week 4: plain green now, no photo
           Stack(
             children: [
               Container(
@@ -53,7 +53,7 @@ class ProfileScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // week 2: your name and bio, both change when you save edit profile
+                // week 2: name and bio
                 Text(user.name, style: text.headlineLarge),
                 const SizedBox(height: 6),
                 Text(
@@ -62,7 +62,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
 
-                // week 2: edit profile button, opens the popup
+                // week 2: edit profile button
                 OutlinedButton(
                   onPressed: () => showDialog<void>(
                     context: context,
@@ -112,10 +112,10 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  // week 2: white card with the three settings rows, they don't do anything yet
-  // week 4: privacy and help open a short popup, notifications came out since there's nothing to set yet
+  // week 2: the settings rows card
+  // week 4: privacy and help open popups
   Widget _settings(BuildContext context) {
-    // week 2: material instead of a plain box so the rows still show the tap ripple
+    // week 2: material so taps ripple
     return Material(
       color: AppColors.white,
       shape: RoundedRectangleBorder(
@@ -149,8 +149,7 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  // week 2: one settings row with its icon, label and arrow
-  // week 4: each one opens something now
+  // week 2: one settings row
   Widget _settingRow(IconData icon, String label, VoidCallback onTap) {
     return ListTile(
       leading: Icon(icon, color: AppColors.darkGreen),

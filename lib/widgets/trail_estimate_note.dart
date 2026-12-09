@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../providers/trail_plan_provider.dart';
 
-// week 4: the line under miles and elevation that says where the numbers came from
+// week 4: the note under miles and elevation
 class TrailEstimateNote extends StatelessWidget {
   const TrailEstimateNote({super.key, required this.plan});
 
@@ -12,15 +12,15 @@ class TrailEstimateNote extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
 
-    // redraws while the guess is running and when it lands
+    // redraws while the guess runs
     return ListenableBuilder(
       listenable: plan,
       builder: (context, _) {
-        // while the route and heights load
+        // while it loads
         if (plan.estimating) {
           return _line(text, 'Working out the distance and climb...');
         }
-        // the guess worked, the boxes are already filled in
+        // the guess worked
         if (plan.estimate != null) {
           return _line(
             text,
@@ -28,7 +28,7 @@ class TrailEstimateNote extends StatelessWidget {
             'manually if you know the actual distance.',
           );
         }
-        // no walking route found, the host types them in
+        // no walking route, type them in
         if (plan.estimateFailed) {
           return _line(
             text,
@@ -41,7 +41,7 @@ class TrailEstimateNote extends StatelessWidget {
     );
   }
 
-  // just the short note, no icons
+  // just text, no icons
   Widget _line(TextTheme text, String message) {
     return Padding(
       padding: const EdgeInsets.only(top: 8),

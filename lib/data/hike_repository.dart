@@ -1,31 +1,30 @@
 import '../models/gear_item.dart';
 import '../models/hike.dart';
 
-// where the hikes come from and where every change gets saved
-// week 3: this is now just the list of jobs, the sqlite version saves to the phone and the in memory one is for tests
-// week 4: the firestore version replaced sqlite, everything is a live stream so other phones' changes show up on their own
+// where hikes get loaded and saved
+// week 4: firestore version, everything streams live
 abstract class HikeRepository {
-  // week 4: every hike, sent again whenever any of them changes
+  // week 4: every hike, live
   Stream<List<Hike>> watchHikes();
 
-  // week 4: saves a newly published hike and hands back its new id
+  // week 4: saves a new hike, returns its id
   Future<String> addHike(Hike hike);
 
-  // week 4: the host saves changes from manage hike, or cancels it
+  // week 4: host edits or cancels
   Future<void> updateHike(Hike hike);
   Future<void> cancelHike(String hikeId);
 
-  // week 4: join hike and leave hike, only ever touch the signed in person's own spot
+  // week 4: join and leave, only touch your own spot
   Future<void> joinHike(String hikeId, String userId, String userName);
   Future<void> leaveHike(String hikeId, String userId);
 
-  // week 4: puts a new name on every hike you're part of, after edit profile
+  // week 4: renames you on all your hikes
   Future<void> renameInHikes(String userId, String name, List<Hike> myHikes);
 
   // week 4: one hike's shared checklist, live
   Stream<List<GearItem>> watchGear(String hikeId);
   Future<void> addGear(String hikeId, String name, String userId);
-  // hands back false if someone else got to it first
+  // false if someone claimed it first
   Future<bool> claimGear(
     String hikeId,
     String gearId,

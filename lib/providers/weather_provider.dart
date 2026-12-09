@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../data/weather_repository.dart';
 import '../models/hike.dart';
 
-// week 4: one hike's weather on the card, still loading, failed or the report
+// week 4: one hike's weather state
 class WeatherEntry {
   const WeatherEntry({this.report, this.failed = false});
 
@@ -13,21 +13,21 @@ class WeatherEntry {
   bool get isLoading => report == null && !failed;
 }
 
-// week 4: loads the weather for hikes when their card shows up, and remembers it while the app is open
+// week 4: loads weather per hike and caches it
 class WeatherProvider extends ChangeNotifier {
   WeatherProvider(this._repository);
 
   final WeatherRepository _repository;
   final Map<String, WeatherEntry> _entries = {};
 
-  // a new key if the host moves the spot or the date, so the weather loads again
+  // new key if the spot or date changes, so it reloads
   String _key(Hike hike) =>
       '${hike.id}|${hike.latitude}|${hike.longitude}|${hike.dateTime}';
 
-  // what the card should show right now, null before it was ever asked for
+  // what the card shows, null if never asked
   WeatherEntry? entryFor(Hike hike) => _entries[_key(hike)];
 
-  // loads the weather unless we already have it, try again passes force
+  // loads unless cached, try again forces it
   Future<void> load(Hike hike, {bool force = false}) async {
     final key = _key(hike);
     final existing = _entries[key];

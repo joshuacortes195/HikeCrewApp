@@ -18,27 +18,26 @@ import 'theme/app_theme.dart';
 import 'providers/photo_provider.dart';
 import 'data/places_service.dart';
 
-// starts the app, loads the hikes in the background and sets up your profile
-// week 3: everything now comes from the database on the phone, and the saved session is checked first
-// week 4: connects to firebase first, then everything comes live from firestore
+// starts the app and sets up the providers
+// week 4: connects to firebase first
 Future<void> main() async {
-  // week 3: needed before touching the database or saved settings
+  // week 3: has to run before firebase starts
   WidgetsFlutterBinding.ensureInitialized();
-  // week 4: hooks the app up to our firebase project, firestore keeps an offline copy by default
+  // week 4: connects to our firebase project
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(
     MultiProvider(
       providers: [
-        // week 4: who's signed in, firebase remembers them between launches
+        // week 4: who's signed in
         ChangeNotifierProvider(
           create: (_) => AuthProvider(AuthService(), UserRepository()),
         ),
-        // week 3: the hikes, told whenever the signed in person changes so it shows their own stuff
+        // week 3: the hikes, refreshed when the user changes
         ChangeNotifierProxyProvider<AuthProvider, HikesProvider>(
           create: (_) => HikesProvider(FirestoreHikeRepository()),
           update: (_, auth, hikes) => hikes!..setUser(auth.user),
         ),
-        // week 4: the gear checklists, follows the signed in person and the hikes they're in
+        // week 4: gear checklists for whoever's signed in
         ChangeNotifierProxyProvider2<AuthProvider, HikesProvider, GearProvider>(
           create: (_) => GearProvider(FirestoreHikeRepository()),
           update: (_, auth, hikes, gear) => gear!
@@ -49,7 +48,7 @@ Future<void> main() async {
         ChangeNotifierProvider(
           create: (_) => NearMeProvider(LocationService()),
         ),
-        // week 4: the weather cards, forecast and alerts from the national weather service
+        // week 4: weather cards, from nws
         // week 4: google places photos for the hike cards
         ChangeNotifierProvider(create: (_) => PhotoProvider(PlacesService())),
         ChangeNotifierProvider(
@@ -61,8 +60,8 @@ Future<void> main() async {
   );
 }
 
-// the app itself, applies our green and cream theme and opens on the login screen
-// week 3: opens on the auth gate, which picks login or home depending on the saved session
+// the app with our theme
+// week 3: opens on the auth gate
 class HikeCrewApp extends StatelessWidget {
   const HikeCrewApp({super.key});
 

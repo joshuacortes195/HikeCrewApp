@@ -7,16 +7,16 @@ import '../providers/hikes_provider.dart';
 import '../theme/app_theme.dart';
 import 'near_me_chip.dart';
 
-// the all hikes, easy, moderate and hard chips under the search bar on the all hikes screen
-// week 3: plus a saved chip at the end that shows only your bookmarks
-// week 4: and a near me chip that sorts by distance, it works on top of the others
+// the difficulty chips on all hikes
+// week 3: plus a saved chip
+// week 4: and a near me chip that sorts by distance
 class DifficultyFilterBar extends StatelessWidget {
   const DifficultyFilterBar({super.key});
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<HikesProvider>();
-    // null is the all hikes chip, then one chip per difficulty
+    // null is all hikes, then each difficulty
     final options = <Difficulty?>[null, ...Difficulty.values];
 
     return SingleChildScrollView(
@@ -28,7 +28,7 @@ class DifficultyFilterBar extends StatelessWidget {
               padding: const EdgeInsets.only(right: 8),
               child: _chip(provider, option),
             ),
-          // week 3: the saved chip, turns dark green when picked like the others
+          // week 3: the saved chip
           ChoiceChip(
             avatar: Icon(
               Icons.bookmark,
@@ -51,7 +51,7 @@ class DifficultyFilterBar extends StatelessWidget {
     );
   }
 
-  // one chip, turns dark green with white text when it's picked
+  // one chip, dark green when picked
   Widget _chip(HikesProvider provider, Difficulty? option) {
     final selected =
         !provider.savedOnly && provider.selectedDifficulty == option;

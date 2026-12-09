@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-// the header at the top of the all hikes, my hikes and profile tabs
+// header on the three tabs
 class ScreenHeader extends StatelessWidget {
   const ScreenHeader({
     super.key,
@@ -20,7 +20,7 @@ class ScreenHeader extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        // small grey line like "Find your next crew." with the big title under it
+        // grey subtitle and big title
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -31,7 +31,7 @@ class ScreenHeader extends StatelessWidget {
             ],
           ),
         ),
-        // the ? only adds the right side button if a tab passed one in
+        // adds the right button if one was passed
         ?trailing,
       ],
     );

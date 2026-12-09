@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hike_crew/models/nws.dart';
 
-// week 4: saved copies shaped like real api.weather.gov answers, so the tests run without internet
+// week 4: saved nws answers so tests run offline
 const pointAnswer = {
   'properties': {
     'gridId': 'TOP',

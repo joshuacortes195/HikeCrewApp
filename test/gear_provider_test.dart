@@ -6,7 +6,7 @@ import 'package:hike_crew/providers/gear_provider.dart';
 
 import 'test_hikes.dart';
 
-// week 4: the gear checklist rules, claim, pack, unclaim and who can remove what
+// week 4: claim, pack, unclaim and remove rules
 void main() {
   late InMemoryHikeRepository repo;
   late GearProvider gear;
@@ -14,7 +14,7 @@ void main() {
   // the first item on eagle rock's list
   GearItem first() => gear.gearFor('eagle-rock')!.first;
 
-  // one hike with one unclaimed item, signed in as josh
+  // one hike, one free item, signed in as josh
   setUp(() async {
     repo = InMemoryHikeRepository(hikes: threeHikes());
     await repo.addGear('eagle-rock', 'Water filter', 'maya');
@@ -31,7 +31,7 @@ void main() {
     expect(first().claimedByName, 'Joshua Cortes');
   });
 
-  // you can't take an item someone else already claimed
+  // can't take someone else's item
   test('claim fails if someone already has it', () async {
     final id = first().id;
     await repo.claimGear('eagle-rock', id, 'juan', 'Juan');
@@ -58,7 +58,7 @@ void main() {
     expect(first().packed, true);
   });
 
-  // you can hand back an item, but not once it's packed
+  // unclaim works until it's packed
   test('unclaim works until the item is packed', () async {
     await gear.claim('eagle-rock', first().id);
     await settle();
@@ -75,7 +75,7 @@ void main() {
     expect(first().claimedById, 'josh');
   });
 
-  // empty names don't get added to the checklist
+  // empty names aren't added
   test('add gear skips empty names', () async {
     expect(await gear.add('eagle-rock', '   '), false);
     expect(await gear.add('eagle-rock', 'Headlamps'), true);
@@ -94,7 +94,7 @@ void main() {
     expect(gear.claimedByMe('eagle-rock'), isEmpty);
   });
 
-  // the host can remove anything, others only their own unclaimed items
+  // host removes anything, others their own free items
   test('who can remove an item', () {
     const mine = GearItem(id: 'a', name: 'Rope', addedById: 'josh');
     const claimed = GearItem(

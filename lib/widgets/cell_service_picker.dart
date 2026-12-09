@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/hike.dart';
 import 'labeled_field.dart';
 
-// week 2: the none, limited or good toggle on the create hike form
+// week 2: none, limited or good toggle
 class CellServicePicker extends StatelessWidget {
   const CellServicePicker({
     super.key,
@@ -21,7 +21,7 @@ class CellServicePicker extends StatelessWidget {
       children: [
         const FieldLabel('Cell service'),
         const SizedBox(height: 8),
-        // one segment per option, the picked one turns dark green
+        // one segment each, the picked one is dark green
         SizedBox(
           width: double.infinity,
           child: SegmentedButton<CellService>(

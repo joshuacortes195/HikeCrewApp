@@ -2,9 +2,9 @@ import 'dart:math';
 
 import 'hike.dart';
 
-// week 4: what google places sends back, read out of the json so it can be tested without internet
+// week 4: reads google places answers, testable offline
 
-// one row in the suggestions list under the location box
+// one suggestion under the search box
 class PlaceSuggestion {
   const PlaceSuggestion({
     required this.placeId,
@@ -16,7 +16,7 @@ class PlaceSuggestion {
   final String mainText; // like Trippet Ranch
   final String secondaryText; // like Topanga, CA, USA, can be empty
 
-  // reads every place suggestion out of an autocomplete answer, skips search query suggestions
+  // every place suggestion, skips query suggestions
   static List<PlaceSuggestion> listFromJson(Map<String, dynamic> json) {
     final suggestions = json['suggestions'] as List? ?? [];
     return [
@@ -26,7 +26,7 @@ class PlaceSuggestion {
     ];
   }
 
-  // one placePrediction, falls back to the full text if there's no short version
+  // one suggestion, full text if there's no short one
   factory PlaceSuggestion._fromPrediction(Map p) {
     final format = p['structuredFormat'] as Map?;
     final full = (p['text'] as Map?)?['text'] as String? ?? '';
@@ -55,7 +55,7 @@ class PlaceDetails {
   final double latitude;
   final double longitude;
 
-  // reads every place in a nearby search answer, an empty answer means nothing close by
+  // every place in a nearby search, empty means none close
   static List<PlaceDetails> listFromJson(Map<String, dynamic> json) {
     final places = json['places'] as List? ?? [];
     return [
@@ -63,7 +63,7 @@ class PlaceDetails {
     ];
   }
 
-  // the place already saved on a hike, so manage hike starts with it picked, null for a typed spot
+  // the hike's saved place for manage hike, null if typed
   static PlaceDetails? savedOn(Hike? hike) {
     if (hike == null || !hike.hasCoordinates || hike.placeName.isEmpty) {
       return null;
@@ -77,7 +77,7 @@ class PlaceDetails {
     );
   }
 
-  // reads the place details answer, asked for only id, displayName, formattedAddress and location
+  // reads place details, id, name, address and location
   factory PlaceDetails.fromJson(Map<String, dynamic> json) {
     final location = json['location'] as Map;
     return PlaceDetails(
@@ -90,15 +90,14 @@ class PlaceDetails {
   }
 }
 
-// week 4: a place's photo, ready to show, with the photographer's name google asks us to show with it
+// week 4: a place photo plus the photographer google says to show
 class PlacePhoto {
   const PlacePhoto({required this.url, required this.credit});
 
   final String url;
   final String credit; // like Mark Yen, can be empty
 
-  // the first photo's name and who took it, from a details answer that asked for photos
-  // null when the place has no photos
+  // first photo's name and author, null if none
   static ({String name, String credit})? firstFromJson(
     Map<String, dynamic> json,
   ) {
@@ -115,8 +114,8 @@ class PlacePhoto {
   }
 }
 
-// a fresh random session token in the uuid v4 style google asks for
-// one token covers all the typing plus the final pick, so google bills it as one search
+// random uuid v4 session token
+// one token per search so google bills it once
 String newSessionToken([Random? random]) {
   final r = random ?? Random.secure();
   final bytes = List<int>.generate(16, (_) => r.nextInt(256));

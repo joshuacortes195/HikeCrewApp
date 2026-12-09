@@ -4,8 +4,8 @@ import 'package:http/http.dart' as http;
 
 import '../models/place.dart';
 
-// week 4: talks to the google places api (new) over the internet
-// the key comes from env.json at build time, so it never sits in the code or the repo
+// week 4: google places api (new)
+// key comes from env.json at build time, never the repo
 class PlacesService {
   PlacesService({http.Client? client}) : _client = client ?? http.Client();
 
@@ -13,10 +13,10 @@ class PlacesService {
   static const _key = String.fromEnvironment('PLACES_API_KEY');
   static const _timeout = Duration(seconds: 10);
 
-  // false when the app was run without env.json, then the form falls back to plain typing
+  // false without env.json, the form falls back to typing
   bool get hasKey => _key.isNotEmpty;
 
-  // asks places for matching locations as you type
+  // matching places as you type
   Future<List<PlaceSuggestion>> autocomplete(String input, String token) async {
     final response = await _client
         .post(
@@ -24,7 +24,7 @@ class PlacesService {
           headers: {
             'Content-Type': 'application/json',
             'X-Goog-Api-Key': _key,
-            // only the parts of each suggestion we show, keeps the answer small
+            // only the fields we show
             'X-Goog-FieldMask':
                 'suggestions.placePrediction.placeId,'
                 'suggestions.placePrediction.text.text,'
@@ -39,8 +39,8 @@ class PlacesService {
     return PlaceSuggestion.listFromJson(jsonDecode(response.body));
   }
 
-  // gets the name, address and coordinates for the place that was picked
-  // the field mask asks for only those four fields so the request stays in the cheapest price tier
+  // name, address and coordinates for the picked place
+  // only 4 fields so it stays in the cheapest tier
   Future<PlaceDetails> details(String placeId, String token) async {
     final response = await _client
         .get(
@@ -59,9 +59,9 @@ class PlacesService {
     return PlaceDetails.fromJson(jsonDecode(response.body));
   }
 
-  // week 4: the place's first photo, null if it has none
-  // photo names expire so we can't save them, we ask again each time the app opens
-  // asking for just photos keeps the details call in google's free ids only tier
+  // week 4: the place's first photo, null if none
+  // photo names expire so we ask each launch
+  // photos only keeps it in the free tier
   Future<PlacePhoto?> photo(String placeId) async {
     final details = await _client
         .get(
@@ -73,7 +73,7 @@ class PlacesService {
     final first = PlacePhoto.firstFromJson(jsonDecode(details.body));
     if (first == null) return null;
 
-    // asks for a link to the image itself, skipping the redirect keeps our key out of the image url
+    // gets the image link, no redirect so the key stays out of the url
     final media = await _client
         .get(
           Uri.https('places.googleapis.com', '/v1/${first.name}/media', {
@@ -89,8 +89,8 @@ class PlacesService {
     return PlacePhoto(url: url, credit: first.credit);
   }
 
-  // finds the parking lots closest to a trail, nearest first, for the meeting spot
-  // same four fields as details so it stays cheap
+  // closest parking lots to a trail, nearest first
+  // same 4 fields to keep it cheap
   Future<List<PlaceDetails>> nearbyParking(double lat, double lng) async {
     final response = await _client
         .post(

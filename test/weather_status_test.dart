@@ -4,7 +4,7 @@ import 'package:hike_crew/models/forecast.dart';
 import 'package:hike_crew/models/nws.dart';
 import 'package:hike_crew/models/weather_status.dart';
 
-// week 4: makes conditions with just the numbers the rule looks at
+// week 4: conditions with just the numbers the rule uses
 Conditions _conditions({int rain = 10, double wind = 5, double temp = 70}) {
   return Conditions(
     tempF: temp,
